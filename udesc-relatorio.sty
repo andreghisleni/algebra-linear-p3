@@ -135,17 +135,25 @@ and (353.383,147.871) .. (359.383,127.176) -- (361.641,119.387) -- (361.641,19.3
 \setlength{\udescLogoAltura}{9mm}
 \newlength{\udesc@alt}
 \newlength{\udesc@un}
+\newlength{\udesc@txt}
+\newlength{\udesc@txtbase}
 
-% \udescLogo[<altura>]  ->  símbolo + "UDESC"
+% tamanho da palavra "UDESC" dentro da marca, em múltiplos da altura
+% do símbolo (1.39 = altura das letras igual à altura do símbolo)
+\def\udescLogoTextoEscala{1.09}
+
+% \udescLogo[<altura>]  ->  símbolo + "UDESC" na altura da marca
 \newcommand{\udescLogo}[1][\udescLogoAltura]{%
   \begingroup
   \pgfmathsetlength{\udesc@alt}{#1}%
   \pgfmathsetlength{\udesc@un}{\udesc@alt/393}%
+  \pgfmathsetlength{\udesc@txt}{\udesc@alt*\udescLogoTextoEscala}%
+  \pgfmathsetlength{\udesc@txtbase}{\udesc@txt*1.1}%
   \begin{tikzpicture}[inner sep=0pt, outer sep=0pt, baseline=0pt]
     \begin{scope}[x=\udesc@un, y=\udesc@un]
       \udescSimbolo
       \node[anchor=west, inner sep=0pt, text=black, font=\sffamily\bfseries]
-        at (410,196) {\fontsize{0.34\udesc@alt}{0.38\udesc@alt}\selectfont UDESC};
+        at (410,196) {\fontsize{\udesc@txt}{\udesc@txtbase}\selectfont UDESC};
     \end{scope}
   \end{tikzpicture}%
   \endgroup}
@@ -165,9 +173,8 @@ and (353.383,147.871) .. (359.383,127.176) -- (361.641,119.387) -- (361.641,19.3
 %% =====================================================================
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\makebox[1.35cm][l]{\udescLogo[5mm]}%
-  {\color{udescVerde}\sffamily\bfseries\footnotesize UDESC}%
-  \hspace{1.5mm}{\color{udescCinza}\sffamily\footnotesize\udescDisciplina}}
+\fancyhead[L]{\udescLogo[5mm]%
+  \hspace{3mm}{\color{udescCinza}\sffamily\footnotesize\udescDisciplina}}
 \fancyhead[R]{\color{udescVerde}\sffamily\bfseries\small\thepage}
 \renewcommand{\headrulewidth}{0pt}
 \renewcommand{\headrule}{{\color{udescVerde}\hrule width\headwidth height 0.7pt}}
@@ -243,23 +250,20 @@ and (353.383,147.871) .. (359.383,127.176) -- (361.641,119.387) -- (361.641,19.3
   \end{tikzpicture}%
   \par\noindent
   % --- cabeçalho institucional ---
-  \begin{minipage}[c]{3.45cm}
-    \udescLogo[15mm]
-  \end{minipage}%
-  \hspace*{4mm}%
-  \begin{minipage}[c]{\dimexpr\linewidth-3.45cm-4mm\relax}
-    \raggedright
+  \begin{center}
+    \udescLogo[12mm]\par
+    \vspace{8pt}
     {\color{udescVerde}\bfseries\normalsize \MakeUppercase{\udescUniversidade}}\par
-    \vspace{2pt}
+    \vspace{3pt}
     {\color{udescCinza}\small \MakeUppercase{\udescUnidade}}\par
-    \vspace{1pt}
+    \vspace{2pt}
     {\color{udescCinza}\small Disciplina: \udescDisciplina}
-  \end{minipage}
+  \end{center}
 
-  \vspace{4pt}
+  \vspace{6pt}
   \noindent{\color{udescVerde}\rule{\linewidth}{1.2pt}}
 
-  \vspace{3.6cm}
+  \vspace{2.6cm}
   % --- título ---
   \begin{center}
     {\bfseries\Large\MakeUppercase{#1}}\par

@@ -2,11 +2,12 @@
 %  Relatório — Avaliação P3 de Álgebra Linear (UDESC Oeste)
 %
 %  Estrutura da pasta:
-%      relatorio_A2.tex     (este arquivo)
-%      images/              (fig_a2_mapa.pdf, fig_a2_ranking.pdf,
-%                            fig_a2_geometria.pdf)
+%      relatorio_A2.tex       (este arquivo)
+%      udesc-relatorio.sty    (o tema: capa, cabeçalho, títulos, caixas)
+%      images/                (fig_a2_mapa.pdf, fig_a2_ranking.pdf,
+%                              fig_a2_geometria.pdf)
 %
-%  Compilar:  pdflatex relatorio_A2.tex   (duas vezes, para sumário e refs)
+%  Compilar:  pdflatex relatorio_A2.tex   (duas vezes: sumário e capa)
 %
 %  Atividade 1: distância de Mahalanobis via autovalores e autovetores
 % =====================================================================
@@ -15,78 +16,32 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage[brazil]{babel}
-\usepackage{mathptmx}              % Times (ABNT)
-\usepackage[top=3cm,left=3cm,right=2cm,bottom=2cm]{geometry}
-\usepackage{setspace}
-\usepackage{indentfirst}
 \usepackage{graphicx}
 \graphicspath{{images/}}   % as figuras ficam na subpasta images/
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
-\usepackage{caption}
-\usepackage{titlesec}
-\usepackage{amsmath,amssymb}
 \usepackage{enumitem}
-\usepackage{xcolor}
-\usepackage{fancyhdr}
-\usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
 
-\onehalfspacing
-\setlength{\parindent}{1.25cm}
-\setlength{\parskip}{0pt}
+\usepackage{udesc-relatorio}        % tema UDESC (capa, cabeçalho, seções)
 
 % ------- ajustes que você pode editar em uma linha -------
-\newcommand{\cidade}{Pinhalzinho, SC}
-\newcommand{\professor}{\rule{5.5cm}{0.4pt}}   % escreva aqui o nome do professor
-
-% ------- títulos no padrão ABNT -------
-\titleformat{\section}{\normalfont\bfseries\MakeUppercase}{\thesection}{1em}{}
-\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
-\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{1em}{}
-\titlespacing*{\section}{0pt}{18pt}{10pt}
-\titlespacing*{\subsection}{0pt}{14pt}{6pt}
-
-\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=6pt}
-
-% ------- cabeçalho com número de página no canto superior direito -------
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[R]{\small\thepage}
-\renewcommand{\headrulewidth}{0pt}
-
-\newcommand{\fonte}[1]{\par\vspace{4pt}{\footnotesize\raggedright Fonte: #1\par}}
+\renewcommand{\udescDisciplina}{Álgebra Linear}
+\renewcommand{\udescUnidade}{Centro de Educação Superior do Oeste --- CEO}
+\renewcommand{\udescCidade}{Pinhalzinho, SC}
 
 \begin{document}
 
 % ======================= CAPA =======================
-\thispagestyle{empty}
-\begin{center}
-{\large\bfseries UNIVERSIDADE DO ESTADO DE SANTA CATARINA}\\[2pt]
-{\normalsize CENTRO DE EDUCAÇÃO SUPERIOR DO OESTE --- CEO}\\[2pt]
-{\normalsize Disciplina: Álgebra Linear}\\[60pt]
-
-{\Large\bfseries PRIORIZAÇÃO DE VISITAS TÉCNICAS EM UNIDADES PRODUTORAS DE LEITE COM A DISTÂNCIA DE MAHALANOBIS}\\[10pt]
-{\large autovalores e autovetores aplicados a indicadores de qualidade do leite}\\[50pt]
-
-{\normalsize Atividade 1 --- Avaliação P3}\\[40pt]
-\end{center}
-
-\begin{flushright}
-\begin{minipage}{8cm}
-\small
-Acadêmico: André Ghisleni Raimann\\[6pt]
-Professor: \professor\\[6pt]
-Disciplina: Álgebra Linear
-\end{minipage}
-\end{flushright}
-
-\vfill
-\begin{center}
-\normalsize \cidade\\
-2026
-\end{center}
+% \udescCapa{Título}{Subtítulo}{Autor}{Professor}{Atividade}{Ano}
+\udescCapa
+  {Priorização de visitas técnicas em unidades produtoras de leite com a distância de Mahalanobis}
+  {autovalores e autovetores aplicados a indicadores de qualidade do leite}
+  {André Ghisleni Raimann}
+  % {\rule{5.5cm}{0.4pt}}              % escreva aqui o nome do professor
+  {Cleuzir da Luz}
+  {Atividade 1 --- Avaliação P3}
+  {2026}
 
 % ======================= RESUMO =======================
 \newpage
