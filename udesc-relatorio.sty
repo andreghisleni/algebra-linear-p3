@@ -1,0 +1,291 @@
+%% =====================================================================
+%%  udesc-relatorio.sty — relatório no padrão UDESC
+%% =====================================================================
+%%  Mesma identidade visual do tema de slides (udesc-beamer.sty),
+%%  adaptada para texto corrido A4:
+%%    - capa institucional com logo vetorial
+%%    - cabeçalho com logo, unidade e número da página
+%%    - títulos de seção em verde, com filete
+%%    - caixa de destaque, comando \fonte, legendas no padrão ABNT
+%%  Não precisa de imagem nenhuma: o símbolo UDESC é desenhado em TikZ.
+%%
+%%  Uso:
+%%      \documentclass[12pt,a4paper]{article}
+%%      \usepackage{udesc-relatorio}
+%%
+%%  Ajustes rápidos (antes de \begin{document}):
+%%      \renewcommand{\udescUnidade}{Centro de Educação Superior do Oeste --- CEO}
+%%      \renewcommand{\udescDisciplina}{Álgebra Linear}
+%%      \renewcommand{\udescCidade}{Pinhalzinho, SC}
+%%
+%%  Capa:
+%%      \udescCapa{Título}{Subtítulo}{Autor}{Professor}{Atividade}{Ano}
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{udesc-relatorio}[2026/12/05 v1.0 Relatorio no padrao UDESC]
+
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+\RequirePackage{mathptmx}                       % Times (padrão ABNT)
+\RequirePackage[a4paper,top=3cm,left=3cm,right=2cm,bottom=2cm,
+                headheight=22pt,headsep=0.55cm]{geometry}
+\RequirePackage{setspace}
+\RequirePackage{indentfirst}
+\RequirePackage{textcase}[2020/11/27]
+\RequirePackage{caption}
+\RequirePackage{titlesec}
+\RequirePackage{fancyhdr}
+\RequirePackage{xcolor}
+\RequirePackage{amsmath,amssymb}
+\RequirePackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{1em}
+
+
+%% =====================================================================
+%%  1. Cores
+%% =====================================================================
+\definecolor{udescVerde}{HTML}{365841}        % verde institucional
+\definecolor{udescVerdeEscuro}{HTML}{0B412F}  % verde do símbolo
+\definecolor{udescVermelho}{HTML}{A82A27}     % vermelho do símbolo
+\definecolor{udescVerdeClaro}{HTML}{E7EEE8}   % fundo de caixas
+\definecolor{udescCinza}{HTML}{6B6B6B}        % textos de apoio
+\definecolor{udescMarca}{HTML}{F2F2F2}        % marca d'água da capa
+\colorlet{UDESCVERDE}{udescVerde}            % nome que sobrevive ao \MakeUppercase
+
+
+%% =====================================================================
+%%  2. Símbolo UDESC em TikZ (mesmos caminhos do udesc_logo.eps)
+%% =====================================================================
+\def\udesc@fundo{%
+%
+(2.141,196.387) -- (2.141,392.887) -- (383.141,392.887) -- (383.141,-0.113) --
+(2.141,-0.113) -- cycle (2.141,196.387)
+}
+
+\def\udesc@bola{%
+%
+(88.344,53.465) -- (82.277,54.785) -- (75.344,58.137) -- (68.406,61.488) -- (61.328,68.52)
+-- (54.246,75.551) -- (51.039,82.062) .. controls (49.277,85.645) and (47.18,91.031) ..
+(46.383,94.031) -- (44.93,99.488) -- (44.93,116.488) -- (46.391,121.98) -- (47.855,127.473)
+-- (51.129,133.98) -- (54.406,140.488) -- (61.035,147.148) -- (67.664,153.812) --
+(84.406,161.875) -- (91.309,163.062) -- (98.215,164.246) -- (105.023,163.613) --
+(111.836,162.98) -- (118.242,160.656) .. controls (121.766,159.375) and (126.844,157.047) ..
+(129.527,155.477) -- (134.406,152.625) -- (145.543,141.488) -- (149.176,134.984) --
+(152.805,128.477) -- (154.426,122.484) -- (156.051,116.488) -- (156.051,98.488) --
+(154.004,91.988) -- (151.961,85.488) -- (144.406,72.746) -- (138.832,67.586) --
+(133.262,62.422) -- (119.199,55.031) -- (112.805,53.523) -- (106.406,52.016) --
+(100.406,52.082) -- (94.406,52.145) -- (88.34,53.465) -- cycle (263.906,242.48) --
+(257.406,243.949) -- (250.234,247.484) -- (243.066,251.02) -- (236.648,257.254) --
+(230.234,263.488) -- (226.676,269.988) -- (223.113,276.488) -- (219.684,288.488) --
+(219.641,296.988) -- (219.602,305.488) -- (221.34,311.434) .. controls (222.297,314.707) and
+(224.453,320.105) .. (226.133,323.434) -- (229.184,329.488) -- (236.297,336.57) --
+(243.406,343.652) -- (249.906,346.797) -- (256.406,349.945) -- (262.367,351.465) --
+(268.328,352.988) -- (282.488,352.988) -- (288.445,351.469) -- (294.406,349.953) --
+(300.906,346.719) -- (307.406,343.488) -- (314.445,336.488) -- (321.488,329.488) --
+(327.738,317.488) -- (331.105,304.488) -- (330.254,284.488) -- (327.336,277.16) --
+(324.414,269.836) -- (314.406,256.555) -- (306.906,251.484) -- (299.406,246.41) --
+(285.602,241.902) -- (278.004,241.457) -- (270.406,241.016) -- cycle (263.906,242.48)
+}
+
+\def\udesc@forma{%
+%
+(14.449,20.137) -- (13.641,21.387) -- (13.328,60.387) -- (13.02,99.387) -- (15.066,121.387)
+-- (16.641,127.324) .. controls (18.793,135.453) and (22.285,143.863) .. (26.285,150.555) --
+(29.641,156.164) -- (44.484,172.031) -- (50.652,176.43) -- (56.816,180.832) --
+(64.23,184.348) -- (71.641,187.863) -- (88.641,192.387) -- (287.641,192.387) --
+(304.641,187.863) -- (319.461,180.832) -- (325.551,176.445) .. controls (341.801,164.742)
+and (353.383,147.871) .. (359.383,127.176) -- (361.641,119.387) -- (361.641,19.387) --
+(268.141,19.113) -- (174.641,18.836) -- (172.391,19.383) -- (170.141,19.926) --
+(170.125,61.656) -- (170.105,103.387) -- (169.129,112.648) -- (168.156,121.906) --
+(166.078,128.148) -- (164.004,134.387) -- (160.035,141.121) -- (156.066,147.859) --
+(149.746,154.246) -- (143.422,160.633) -- (136.309,164.855) -- (129.195,169.082) --
+(113.641,174.23) -- (87.641,174.23) -- (72.086,169.082) -- (65.109,164.938) --
+(58.137,160.793) -- (52.828,155.59) -- (47.523,150.387) -- (43.297,144.145) .. controls
+(38.383,136.879) and (35.816,131.219) .. (33.52,122.59) -- (31.871,116.387) --
+(32.062,69.059) -- (32.258,21.734) -- (31.078,20.309) -- (29.895,18.887) -- (15.258,18.887)
+-- cycle (92.941,206.887) .. controls (54.492,211.723) and (20.082,243.375) ..
+(16.227,272.398) -- (14.699,280.152) -- (12.953,290.621) -- (13.074,300.387) --
+(13.355,378.387) -- (14.281,380.137) -- (15.211,381.887) -- (203.641,381.855) --
+(204.801,381.117) -- (205.957,380.383) -- (207.809,331.883) -- (208.488,283.387) --
+(208.566,277.496) .. controls (208.609,274.121) and (211.59,268.855) .. (213.195,265.496) --
+(216.109,259.387) -- (221.172,252.684) -- (226.23,245.977) -- (232.938,240.906) --
+(239.641,235.832) -- (245.641,232.941) -- (251.641,230.047) -- (264.641,226.641) --
+(286.641,226.641) -- (293.141,228.348) -- (299.641,230.059) -- (307.141,233.957) --
+(314.641,237.852) -- (319.367,241.758) .. controls (321.965,243.91) and (326.156,248.078) ..
+(328.68,251.027) -- (333.27,256.387) -- (341.121,272.387) -- (342.629,278.348) --
+(344.141,284.309) -- (344.141,379.641) -- (345.547,380.809) -- (346.957,381.977) --
+(353.598,381.914) -- (363.039,381.852) -- (361.914,333.887) -- (362.191,286.387) --
+(360.586,278.402) -- (358.984,270.418) -- (353.172,255.387) -- (348.914,248.887) --
+(344.66,242.387) -- (337.898,235.27) -- (331.137,228.148) -- (316.871,218.578) --
+(309.988,215.688) .. controls (306.203,214.098) and (299.629,211.816) .. (295.375,210.617)
+-- (287.641,208.438) -- (192.141,208.293) .. controls (139.617,208.211) and
+(110.227,207.379) .. (108.578,207.59) -- cycle (92.941,206.887)
+}
+
+\newcommand{\udescSimbolo}{%
+  \fill[udescVermelho] \udesc@bola;
+  \fill[udescVerdeEscuro] \udesc@forma;}
+
+\newlength{\udescLogoAltura}
+\setlength{\udescLogoAltura}{9mm}
+\newlength{\udesc@alt}
+\newlength{\udesc@un}
+
+% \udescLogo[<altura>]  ->  símbolo + "UDESC"
+\newcommand{\udescLogo}[1][\udescLogoAltura]{%
+  \begingroup
+  \pgfmathsetlength{\udesc@alt}{#1}%
+  \pgfmathsetlength{\udesc@un}{\udesc@alt/393}%
+  \begin{tikzpicture}[inner sep=0pt, outer sep=0pt, baseline=0pt]
+    \begin{scope}[x=\udesc@un, y=\udesc@un]
+      \udescSimbolo
+      \node[anchor=west, inner sep=0pt, text=black, font=\sffamily\bfseries]
+        at (410,196) {\fontsize{0.34\udesc@alt}{0.38\udesc@alt}\selectfont UDESC};
+    \end{scope}
+  \end{tikzpicture}%
+  \endgroup}
+
+
+%% =====================================================================
+%%  3. Dados editáveis
+%% =====================================================================
+\newcommand{\udescUnidade}{Centro de Educação Superior do Oeste --- CEO}
+\newcommand{\udescUniversidade}{Universidade do Estado de Santa Catarina}
+\newcommand{\udescDisciplina}{Álgebra Linear}
+\newcommand{\udescCidade}{Pinhalzinho, SC}
+
+
+%% =====================================================================
+%%  4. Cabeçalho e rodapé
+%% =====================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\makebox[1.35cm][l]{\udescLogo[5mm]}%
+  {\color{udescVerde}\sffamily\bfseries\footnotesize UDESC}%
+  \hspace{1.5mm}{\color{udescCinza}\sffamily\footnotesize\udescDisciplina}}
+\fancyhead[R]{\color{udescVerde}\sffamily\bfseries\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\headrule}{{\color{udescVerde}\hrule width\headwidth height 0.7pt}}
+\fancyfoot{}
+\renewcommand{\footrulewidth}{0pt}
+
+
+%% =====================================================================
+%%  5. Títulos de seção (padrão ABNT, na cor da instituição)
+%% =====================================================================
+\titleformat{\section}
+  {\normalfont\bfseries\color{udescVerde}\MakeUppercase}{\thesection}{1em}{}%
+  [{\vspace{3pt}{\color{UDESCVERDE}\rule{\linewidth}{0.8pt}}}]
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+% Nomes das partes em português, mesmo com babel
+\AtBeginDocument{%
+  \renewcommand{\contentsname}{SUMÁRIO}%
+  \renewcommand{\refname}{REFERÊNCIAS}%
+  \renewcommand{\listfigurename}{LISTA DE FIGURAS}%
+  \renewcommand{\listtablename}{LISTA DE TABELAS}}
+
+%% =====================================================================
+%%  6. Legendas, fonte e caixa de destaque
+%% =====================================================================
+\captionsetup{font=small,labelfont=bf,justification=raggedright,
+              singlelinecheck=false,skip=6pt}
+
+% \imagem[<opções>]{arquivo}  ->  \includegraphics com aviso se faltar o arquivo
+\newcommand{\udesc@faltando}[1]{%
+  \begin{tikzpicture}
+    \node[draw=gray!70, dashed, rounded corners=2pt, fill=white,
+          minimum width=0.62\linewidth, minimum height=3cm,
+          align=center, text=gray!80!black, font=\small]
+      {imagem não encontrada\\[2pt]\texttt{\small\detokenize{#1}}};
+  \end{tikzpicture}}
+\newcommand{\imagem}[2][width=\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{\udesc@faltando{#2}}}
+
+% \fonte{...}  ->  "Fonte: ..." embaixo da tabela/figura
+\newcommand{\fonte}[1]{\par\vspace{4pt}{\footnotesize\raggedright Fonte: #1\par}}
+
+\newsavebox{\udesc@caixabox}
+% \begin{caixa}{Título} ... \end{caixa}
+\newenvironment{caixa}[1]{%
+  \par\medskip
+  \begin{lrbox}{\udesc@caixabox}%
+  \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}%
+  {\color{udescVerde}\bfseries #1}\par\smallskip\noindent\ignorespaces
+}{%
+  \end{minipage}\end{lrbox}%
+  \noindent\fcolorbox{udescVerde}{udescVerdeClaro}{\usebox{\udesc@caixabox}}%
+  \par\medskip}
+
+
+%% =====================================================================
+%%  7. Capa institucional
+%%     \udescCapa{Título}{Subtítulo}{Autor}{Professor}{Atividade}{Ano}
+%% =====================================================================
+\newcommand{\udescCapa}[6]{%
+  \begin{titlepage}%
+  \thispagestyle{empty}%
+  \begin{tikzpicture}[remember picture, overlay]
+    \begin{scope}[shift={($(current page.south west)+(1.2cm,2.6cm)$)},
+                  x=0.128mm, y=0.119mm]
+      \colorlet{udescVermelho}{udescMarca}
+      \colorlet{udescVerdeEscuro}{udescMarca}
+      \udescSimbolo
+    \end{scope}
+  \end{tikzpicture}%
+  \par\noindent
+  % --- cabeçalho institucional ---
+  \begin{minipage}[c]{3.45cm}
+    \udescLogo[15mm]
+  \end{minipage}%
+  \hspace*{4mm}%
+  \begin{minipage}[c]{\dimexpr\linewidth-3.45cm-4mm\relax}
+    \raggedright
+    {\color{udescVerde}\bfseries\normalsize \MakeUppercase{\udescUniversidade}}\par
+    \vspace{2pt}
+    {\color{udescCinza}\small \MakeUppercase{\udescUnidade}}\par
+    \vspace{1pt}
+    {\color{udescCinza}\small Disciplina: \udescDisciplina}
+  \end{minipage}
+
+  \vspace{4pt}
+  \noindent{\color{udescVerde}\rule{\linewidth}{1.2pt}}
+
+  \vspace{3.6cm}
+  % --- título ---
+  \begin{center}
+    {\bfseries\Large\MakeUppercase{#1}}\par
+    \vspace{12pt}
+    {\itshape\large #2}\par
+    \vspace{28pt}
+    {\color{udescVerde}\bfseries #5}
+  \end{center}
+
+  \vspace{2.6cm}
+  % --- identificação ---
+  \begin{flushright}
+    \begin{minipage}{8cm}
+      \small
+      Acadêmico: #3\\[6pt]
+      Professor: #4\\[6pt]
+      Disciplina: \udescDisciplina
+    \end{minipage}
+  \end{flushright}
+
+  \vfill
+  \begin{center}
+    {\small \udescCidade}\\[2pt]
+    {\small #6}
+  \end{center}
+  \end{titlepage}%
+}
+
+\endinput

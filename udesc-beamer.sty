@@ -1,0 +1,304 @@
+%% =====================================================================
+%%  udesc-beamer.sty — tema Beamer da UDESC em arquivo único
+%% =====================================================================
+%%  Baseado no modelo "Latex-Beamer-UDESC" (udesc.sty, de Pim Vullers),
+%%  mas sem nenhum arquivo de imagem externo: o fundo
+%%  (udesc_background.pdf) e o logo (udesc_logo.eps/.png) foram
+%%  redesenhados em TikZ, com os mesmos caminhos vetoriais do EPS
+%%  original. Basta este .sty ao lado do seu .tex.
+%%
+%%  Funciona em 4:3 e em 16:9 (basta aspectratio=169 no
+%%  \documentclass); o fundo se ajusta à altura do slide.
+%%
+%%  Uso:
+%%      \documentclass[aspectratio=169]{beamer}
+%%      \usepackage{udesc-beamer}
+%%
+%%  O que o pacote oferece:
+%%      \udescLogoAltura        altura do logo no cabeçalho (ex.: 4mm)
+%%      \udescLogo[<altura>]    desenha o logo UDESC
+%%      \imagem[<opções>]{arq}  \includegraphics com aviso se o arquivo
+%%                              não existir (não quebra a compilação)
+%%      \begin{bash}{Título}    caixa preta do modelo original
+%%
+%%  Cores definidas: udescFundo, udescMarca, udescVerde, udescVermelho.
+%% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{udesc-beamer}[2026/12/05 v1.1 Tema Beamer UDESC (arquivo unico)]
+
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{calc}
+
+
+%% =====================================================================
+%%  1. Tema base (o mesmo esquema do modelo original)
+%% =====================================================================
+\useoutertheme{split}
+\usecolortheme{whale}
+\useinnertheme{rectangles}
+\usecolortheme{orchid}
+
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{enumerate items}[circle]
+\setbeamertemplate{sections/subsections in toc}[default]
+\setbeamertemplate{blocks}[default]
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=false]
+\setbeamertemplate{part page}[default][colsep=-4bp,rounded=false]
+
+
+%% =====================================================================
+%%  2. Cores
+%% =====================================================================
+\usecolortheme[RGB={54,88,65}]{structure}
+\setbeamercolor{frametitle}{parent=subsection in head/foot}
+\setbeamercolor{frametitle right}{parent=section in head/foot}
+
+\definecolor{udescVerde}{HTML}{365841}      % verde UDESC (54,88,65)
+\definecolor{udescVermelho}{HTML}{A82A27}   % vermelho do símbolo
+\definecolor{udescFundo}{HTML}{F2F2F2}      % fundo do slide
+\definecolor{udescMarca}{HTML}{E8E8E8}      % marca d'água
+\definecolor{udescLogoFundo}{HTML}{365841}  % fundo do quadrado do logo
+\definecolor{udescLogoForma}{HTML}{579759}  % forma do símbolo no cabeçalho
+\definecolor{udescLogoBola}{HTML}{B73936}   % círculos do símbolo no cabeçalho
+
+\pgfdeclarehorizontalshading[frametitle.bg,frametitle right.bg]{beamer@frametitleshade}{\paperheight}{%
+  color(0pt)=(frametitle.bg);
+  color(\paperwidth)=(frametitle.bg)}
+
+\AtBeginDocument{%
+  \pgfdeclareverticalshading{beamer@topshade}{\paperwidth}{%
+    color(0pt)=(bg);
+    color(4pt)=(black!50!bg)}}
+
+
+%% =====================================================================
+%%  3. Símbolo UDESC em TikZ
+%%     (caminhos idênticos aos do udesc_logo.eps, em pontos PostScript)
+%% =====================================================================
+\def\udesc@fundo{%
+%
+(2.141,196.387) -- (2.141,392.887) -- (383.141,392.887) -- (383.141,-0.113) --
+(2.141,-0.113) -- cycle (2.141,196.387)
+}
+
+\def\udesc@bola{%
+%
+(88.344,53.465) -- (82.277,54.785) -- (75.344,58.137) -- (68.406,61.488) -- (61.328,68.52)
+-- (54.246,75.551) -- (51.039,82.062) .. controls (49.277,85.645) and (47.18,91.031) ..
+(46.383,94.031) -- (44.93,99.488) -- (44.93,116.488) -- (46.391,121.98) -- (47.855,127.473)
+-- (51.129,133.98) -- (54.406,140.488) -- (61.035,147.148) -- (67.664,153.812) --
+(84.406,161.875) -- (91.309,163.062) -- (98.215,164.246) -- (105.023,163.613) --
+(111.836,162.98) -- (118.242,160.656) .. controls (121.766,159.375) and (126.844,157.047) ..
+(129.527,155.477) -- (134.406,152.625) -- (145.543,141.488) -- (149.176,134.984) --
+(152.805,128.477) -- (154.426,122.484) -- (156.051,116.488) -- (156.051,98.488) --
+(154.004,91.988) -- (151.961,85.488) -- (144.406,72.746) -- (138.832,67.586) --
+(133.262,62.422) -- (119.199,55.031) -- (112.805,53.523) -- (106.406,52.016) --
+(100.406,52.082) -- (94.406,52.145) -- (88.34,53.465) -- cycle (263.906,242.48) --
+(257.406,243.949) -- (250.234,247.484) -- (243.066,251.02) -- (236.648,257.254) --
+(230.234,263.488) -- (226.676,269.988) -- (223.113,276.488) -- (219.684,288.488) --
+(219.641,296.988) -- (219.602,305.488) -- (221.34,311.434) .. controls (222.297,314.707) and
+(224.453,320.105) .. (226.133,323.434) -- (229.184,329.488) -- (236.297,336.57) --
+(243.406,343.652) -- (249.906,346.797) -- (256.406,349.945) -- (262.367,351.465) --
+(268.328,352.988) -- (282.488,352.988) -- (288.445,351.469) -- (294.406,349.953) --
+(300.906,346.719) -- (307.406,343.488) -- (314.445,336.488) -- (321.488,329.488) --
+(327.738,317.488) -- (331.105,304.488) -- (330.254,284.488) -- (327.336,277.16) --
+(324.414,269.836) -- (314.406,256.555) -- (306.906,251.484) -- (299.406,246.41) --
+(285.602,241.902) -- (278.004,241.457) -- (270.406,241.016) -- cycle (263.906,242.48)
+}
+
+\def\udesc@forma{%
+%
+(14.449,20.137) -- (13.641,21.387) -- (13.328,60.387) -- (13.02,99.387) -- (15.066,121.387)
+-- (16.641,127.324) .. controls (18.793,135.453) and (22.285,143.863) .. (26.285,150.555) --
+(29.641,156.164) -- (44.484,172.031) -- (50.652,176.43) -- (56.816,180.832) --
+(64.23,184.348) -- (71.641,187.863) -- (88.641,192.387) -- (287.641,192.387) --
+(304.641,187.863) -- (319.461,180.832) -- (325.551,176.445) .. controls (341.801,164.742)
+and (353.383,147.871) .. (359.383,127.176) -- (361.641,119.387) -- (361.641,19.387) --
+(268.141,19.113) -- (174.641,18.836) -- (172.391,19.383) -- (170.141,19.926) --
+(170.125,61.656) -- (170.105,103.387) -- (169.129,112.648) -- (168.156,121.906) --
+(166.078,128.148) -- (164.004,134.387) -- (160.035,141.121) -- (156.066,147.859) --
+(149.746,154.246) -- (143.422,160.633) -- (136.309,164.855) -- (129.195,169.082) --
+(113.641,174.23) -- (87.641,174.23) -- (72.086,169.082) -- (65.109,164.938) --
+(58.137,160.793) -- (52.828,155.59) -- (47.523,150.387) -- (43.297,144.145) .. controls
+(38.383,136.879) and (35.816,131.219) .. (33.52,122.59) -- (31.871,116.387) --
+(32.062,69.059) -- (32.258,21.734) -- (31.078,20.309) -- (29.895,18.887) -- (15.258,18.887)
+-- cycle (92.941,206.887) .. controls (54.492,211.723) and (20.082,243.375) ..
+(16.227,272.398) -- (14.699,280.152) -- (12.953,290.621) -- (13.074,300.387) --
+(13.355,378.387) -- (14.281,380.137) -- (15.211,381.887) -- (203.641,381.855) --
+(204.801,381.117) -- (205.957,380.383) -- (207.809,331.883) -- (208.488,283.387) --
+(208.566,277.496) .. controls (208.609,274.121) and (211.59,268.855) .. (213.195,265.496) --
+(216.109,259.387) -- (221.172,252.684) -- (226.23,245.977) -- (232.938,240.906) --
+(239.641,235.832) -- (245.641,232.941) -- (251.641,230.047) -- (264.641,226.641) --
+(286.641,226.641) -- (293.141,228.348) -- (299.641,230.059) -- (307.141,233.957) --
+(314.641,237.852) -- (319.367,241.758) .. controls (321.965,243.91) and (326.156,248.078) ..
+(328.68,251.027) -- (333.27,256.387) -- (341.121,272.387) -- (342.629,278.348) --
+(344.141,284.309) -- (344.141,379.641) -- (345.547,380.809) -- (346.957,381.977) --
+(353.598,381.914) -- (363.039,381.852) -- (361.914,333.887) -- (362.191,286.387) --
+(360.586,278.402) -- (358.984,270.418) -- (353.172,255.387) -- (348.914,248.887) --
+(344.66,242.387) -- (337.898,235.27) -- (331.137,228.148) -- (316.871,218.578) --
+(309.988,215.688) .. controls (306.203,214.098) and (299.629,211.816) .. (295.375,210.617)
+-- (287.641,208.438) -- (192.141,208.293) .. controls (139.617,208.211) and
+(110.227,207.379) .. (108.578,207.59) -- cycle (92.941,206.887)
+}
+
+% desenha o símbolo nas cores correntes
+\newcommand{\udesc@simbolo}{%
+  \fill[udescLogoBola] \udesc@bola;
+  \fill[udescLogoForma] \udesc@forma;}
+
+
+%% =====================================================================
+%%  4. Logo do cabeçalho (quadrado + símbolo + "UDESC")
+%% =====================================================================
+\newlength{\udescLogoAltura}
+\setlength{\udescLogoAltura}{4mm}      % <- ajuste aqui a altura do logo
+\newlength{\udesc@alt}
+\newlength{\udesc@un}
+\newlength{\udesc@mx}
+\newlength{\udesc@my}
+\newlength{\udesc@ox}
+\newlength{\udesc@oy}
+
+\newcommand{\udescLogo}[1][\udescLogoAltura]{%
+  \begingroup
+  \pgfmathsetlength{\udesc@alt}{#1}%
+  \pgfmathsetlength{\udesc@un}{\udesc@alt/393}%  393 unidades = altura do símbolo
+  \begin{tikzpicture}[inner sep=0pt, outer sep=0pt, baseline=0pt]
+    \begin{scope}[x=\udesc@un, y=\udesc@un]
+      \fill[udescLogoFundo] \udesc@fundo;
+      \udesc@simbolo
+      \node[anchor=west, inner sep=0pt, text=black, font=\sffamily\bfseries]
+        at (410,196) {\fontsize{0.34\udesc@alt}{0.38\udesc@alt}\selectfont UDESC};
+    \end{scope}
+  \end{tikzpicture}%
+  \endgroup}
+
+
+%% =====================================================================
+%%  5. Fundo do slide (cinza claro + marca d'água)
+%% =====================================================================
+\setbeamertemplate{background canvas}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\paperheight);
+    \fill[udescFundo] (0,0) rectangle (\paperwidth,\paperheight);
+    % medidas originais para slide 4:3 (128x96 mm); aqui escalam com a altura,
+    % então o fundo também fica certo em 16:9
+    \pgfmathsetlength{\udesc@mx}{0.1695mm*\paperheight/96mm}
+    \pgfmathsetlength{\udesc@my}{0.1574mm*\paperheight/96mm}
+    \pgfmathsetlength{\udesc@ox}{0.35mm*\paperheight/96mm}
+    \pgfmathsetlength{\udesc@oy}{10.71mm*\paperheight/96mm}
+    \begin{scope}[shift={(\udesc@ox,\udesc@oy)}, x=\udesc@mx, y=\udesc@my]
+      \colorlet{udescLogoBola}{udescMarca}
+      \colorlet{udescLogoForma}{udescMarca}
+      \udesc@simbolo
+    \end{scope}
+  \end{tikzpicture}}
+
+
+%% =====================================================================
+%%  6. Rodapé: AUTOR | DATA | TÍTULO | PÁGINA
+%% =====================================================================
+\defbeamertemplate*{footline}{udesc theme}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.25ex,dp=1ex,center]{subsection in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortauthor
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.25\paperwidth,ht=2.25ex,dp=1ex,center]{subsection in head/foot}%
+      \usebeamerfont{author in head/foot}\insertshortdate
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.416667\paperwidth,ht=2.25ex,dp=1ex,center]{title in head/foot}%
+      \usebeamerfont{title in head/foot}\insertshorttitle
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=0.083333\paperwidth,ht=2.25ex,dp=1ex,right]{title in head/foot}%
+      \insertframenumber{} / \inserttotalframenumber\hspace*{2ex}%
+    \end{beamercolorbox}}%
+  \vskip0pt%
+}
+
+
+%% =====================================================================
+%%  7. Cabeçalho: logo à esquerda, seção atual à direita
+%% =====================================================================
+\defbeamertemplate*{headline}{udesc theme}{%
+  \leavevmode%
+  \@tempdimb=1ex%
+  \multiply\@tempdimb by\beamer@sectionmax%
+  \ifdim\@tempdimb<3ex \@tempdimb=3ex\fi
+  \advance\@tempdimb by 2.125ex%
+  \begin{beamercolorbox}[wd=.5\paperwidth,ht=\@tempdimb,left]{subsection in head/foot}%
+    \vbox to\@tempdimb{\vfil\hspace*{0.12cm}\udescLogo\vfil}%
+  \end{beamercolorbox}%
+  \begin{beamercolorbox}[right,wd=.5\paperwidth,ht=\@tempdimb]{subsection in head/foot}%
+    \vbox to\@tempdimb{\vfil\usebeamerfont{section in head/foot}\insertsectionhead\hspace*{1em}\vfil}%
+  \end{beamercolorbox}%
+}
+
+
+%% =====================================================================
+%%  8. Título do slide (barra colorida)
+%% =====================================================================
+\defbeamertemplate*{frametitle}{udesc theme}{%
+  \vskip-2pt%
+  \hbox{\leavevmode
+    \advance\beamer@leftmargin by -12bp%
+    \advance\beamer@rightmargin by -12bp%
+    \beamer@tempdim=\textwidth%
+    \advance\beamer@tempdim by \beamer@leftmargin%
+    \advance\beamer@tempdim by \beamer@rightmargin%
+    \hskip-\Gm@lmargin\hbox{%
+      \setbox\beamer@tempbox=\hbox{\begin{minipage}[b]{\paperwidth}%
+        \vbox{}\vskip-.95ex%
+        \leftskip0.9cm%
+        \rightskip0.3cm plus1fil\leavevmode
+        \insertframetitle%
+        \ifx\insertframesubtitle\@empty%
+          \strut\par%
+        \else
+          \par{\usebeamerfont*{framesubtitle}{\usebeamercolor[fg]{framesubtitle}\insertframesubtitle}\strut\par}%
+        \fi%
+        \nointerlineskip
+        \vbox{}%
+      \end{minipage}}%
+      \beamer@tempdim=\ht\beamer@tempbox%
+      \advance\beamer@tempdim by 1pt%
+      \begin{pgfpicture}{0.1mm}{0pt}{1.01\paperwidth}{\beamer@tempdim}
+        \usebeamercolor{frametitle right}
+        \pgfpathrectangle{\pgfpointorigin}{\pgfpoint{\paperwidth}{\beamer@tempdim}}
+        \pgfusepath{clip}
+        \pgftext[left,base]{\pgfuseshading{beamer@frametitleshade}}
+      \end{pgfpicture}
+      \hskip-\paperwidth%
+      \box\beamer@tempbox%
+    }%
+    \hskip-\Gm@rmargin%
+  }%
+}
+
+
+%% =====================================================================
+%%  9. Ambientes e comandos auxiliares
+%% =====================================================================
+% Caixa preta do modelo original
+\newenvironment{bash}[1]{%
+  \setbeamercolor{block body example}{bg=black, fg=white}%
+  \setbeamertemplate{blocks example}[default]%
+  \setbeamercolor{block title example}{bg=white}%
+  \begin{exampleblock}{#1}}{\end{exampleblock}}
+
+% Imagem com aviso amigável quando o arquivo não existe
+\newcommand{\udesc@faltando}[1]{%
+  \begin{tikzpicture}
+    \node[draw=gray!70, dashed, rounded corners=2pt, fill=white,
+          minimum width=0.62\linewidth, minimum height=2.4cm,
+          align=center, text=gray!80!black, font=\small]
+      {imagem não encontrada\\[2pt]\texttt{\small\detokenize{#1}}};
+  \end{tikzpicture}}
+
+% \imagem[<opções de includegraphics>]{<arquivo>}
+\newcommand{\imagem}[2][width=\linewidth]{%
+  \IfFileExists{#2}{\includegraphics[#1]{#2}}{\udesc@faltando{#2}}}
+
+\endinput

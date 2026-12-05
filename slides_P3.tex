@@ -1,0 +1,381 @@
+%!TEX program = pdflatex
+% =====================================================================
+%  Apresentação — Avaliação P3 de Álgebra Linear (UDESC Oeste)
+%  A2 (distância de Mahalanobis) + B1 (vídeo: o atalho da diagonal)
+% ---------------------------------------------------------------------
+%  Visual: tema UDESC (udesc-beamer.sty) em 16:9 — cabeçalho com logo e
+%  seção, rodapé, fundo com marca d'água e blocos são do tema.
+%  Este arquivo só tem conteúdo (mais as cores das figuras).
+%
+%  Estrutura da pasta:
+%      slides_P3.tex     (este arquivo)
+%      udesc-beamer.sty  (o tema)
+%      images/           (fig_sl_ranking.pdf, fig_sl_geometria.pdf)
+%  Compilar: pdflatex slides_P3.tex (duas vezes)
+% =====================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\usepackage{udesc-beamer}   % tema UDESC (não chame \usetheme depois dele)
+
+
+% =====================================================================
+%  DADOS DA APRESENTAÇÃO (capa e rodapé)
+% =====================================================================
+\title[Quem visitar primeiro?]{Quem visitar primeiro?}
+\subtitle{Distância de Mahalanobis, autovalores e autovetores na análise
+          de 21 Unidades Produtoras de Leite}
+\author[André G. Raimann]{André Ghisleni Raimann}
+\institute[Avaliação P3 · Álgebra Linear]{Avaliação P3 · Álgebra Linear · UDESC · CEO}
+\date{Dezembro de 2026}
+
+
+% =====================================================================
+%  CORES DAS FIGURAS E ÊNFASES DO TEXTO
+%  verde é o verde do tema; terra/dourado/azul são as cores de situação
+%  usadas no gráfico de ranking e no esquema de quadrantes.
+% =====================================================================
+\colorlet{verde}{udescVerde}
+\definecolor{terra}{HTML}{C0623A}
+\definecolor{dourado}{HTML}{B08D57}
+\definecolor{azul}{HTML}{2E4057}
+\definecolor{cinza}{HTML}{6B6B6B}
+
+
+% =====================================================================
+%  COMANDOS DO TEXTO (usados nos slides)
+% =====================================================================
+\newcommand{\destaque}[1]{{\color{terra}\bfseries #1}}
+\newcommand{\verde}[1]{{\color{verde}\bfseries #1}}
+\newcommand{\num}[1]{{\fontsize{30}{32}\selectfont\color{verde}\bfseries #1}}
+\newcommand{\legenda}[1]{{\scriptsize\color{cinza} #1}}
+
+
+\begin{document}
+
+% ---------------- 1. CAPA ----------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% ---------------- 2. O PROBLEMA ----------------
+\begin{frame}[t]{O problema, em três números}
+\begin{columns}[T]
+\begin{column}{0.33\textwidth}
+\centering \num{21}\\[2pt] propriedades, um laudo cada
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering \num{2}\\[2pt] indicadores: CCS e CPP
+\end{column}
+\begin{column}{0.33\textwidth}
+\centering \num{1}\\[2pt] decisão: por onde começar
+\end{column}
+\end{columns}
+
+\vspace{12pt}
+\begin{block}{A pergunta}
+\centering\large Como ordenar as UPLs pelo afastamento em relação ao perfil médio, usando CCS e CPP ao mesmo tempo e respeitando a variabilidade dos dados?
+\end{block}
+
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\centering {\Large\verde{2.147}} {\small mil células/mL}\\[-3pt] \legenda{UPL 9 — maior CCS}
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering {\Large\verde{89}} {\small mil células/mL}\\[-3pt] \legenda{UPL 15 — menor CCS}
+\end{column}
+\end{columns}
+\vspace{2pt}
+\centering\legenda{Uma é 24 vezes a outra: comparar números dessa escala exige cuidado.}
+\end{frame}
+
+% ---------------- 3. POR QUE NÃO A DISTÂNCIA COMUM ----------------
+\begin{frame}[t]{Por que a distância comum não serve}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item A \destaque{unidade} decide o peso: o desvio-padrão de CCS é 479,6 e o de CPP é 171,2 — a CCS dominaria a conta só por ser medida em números maiores.
+\item A \destaque{correlação} some: tratar CCS e CPP como independentes é fingir que um afastamento na diagonal custa o mesmo que um perpendicular a ela.
+\item A escala é \destaque{multiplicativa}: passar de 100 para 200 é o mesmo salto relativo que passar de 1.000 para 2.000.
+\end{itemize}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{A correção: logaritmo}
+\centering
+$x=\left(\log_{10}\text{CCS},\ \log_{10}\text{CPP}\right)$\\[8pt]
+\begin{tabular}{lcc}
+\toprule
+ & $r$ bruto & $r$ no log \\
+\midrule
+CCS $\times$ CPP & 0,206 & 0,327 \\
+\bottomrule
+\end{tabular}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 4. OS DADOS ----------------
+\begin{frame}[t]{O que a nuvem de dados diz}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{block}{Centro e forma}
+\centering
+$\mu=\left(2{,}5668;\ 2{,}3145\right)$\\[3pt]
+\legenda{368,8 mil células/mL e 206,3 mil UFC/mL}\\[8pt]
+$S=\begin{pmatrix}0{,}1228 & 0{,}0332\\ 0{,}0332 & 0{,}0838\end{pmatrix}$\\[3pt]
+\legenda{$\operatorname{tr}(S)=0{,}2066$ \quad $\det(S)=0{,}00919$}
+\end{block}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item A diagonal de $S$ traz as variâncias; fora dela, as covariâncias.
+\item $S$ é simétrica: os autovetores podem ser escolhidos \destaque{ortogonais}.
+\item É positiva definida: existe $S^{-1}$ — e ela vai ser o coração da métrica.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4pt}
+\centering\legenda{Tudo o que vem a seguir sai de duas contas: a equação característica e a projeção sobre os autovetores.}
+\end{frame}
+
+% ---------------- 5. AUTOVALORES ----------------
+\begin{frame}[t]{Os autovalores: onde a nuvem se alonga}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+$\lambda^{2}-0{,}2066\,\lambda+0{,}009189=0$\\[6pt]
+$\lambda_1=0{,}1418 \qquad \lambda_2=0{,}0648$
+\end{column}
+\begin{column}{0.52\textwidth}
+\centering\scriptsize
+\begin{tabular}{lcc}
+\toprule
+ & Componente 1 & Componente 2 \\
+\midrule
+Autovalor & 0,1418 & 0,0648 \\
+Variância & 68,6\% & 31,4\% \\
+\bottomrule
+\end{tabular}
+\end{column}
+\end{columns}
+
+\vspace{8pt}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{$v_1=(0{,}868;\ 0{,}496)$}
+\centering crescimento conjunto\\[2pt] \legenda{CCS e CPP sobem ou caem juntos · ângulo de $29{,}7^{\circ}$}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{$v_2=(0{,}496;\ -0{,}868)$}
+\centering troca entre os dois\\[2pt] \legenda{CCS alta com CPP baixo — ou o contrário}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 6. INVERSA ----------------
+\begin{frame}[t]{A inversa sem fórmula decorada}
+\begin{block}{Decomposição espectral}
+\centering\large $S=V\Lambda V^{T}$ \qquad com $V^{T}V=I$ \qquad $\Lambda=\operatorname{diag}(\lambda_1,\lambda_2)$
+\end{block}
+\vspace{4pt}
+\begin{columns}[T]
+\begin{column}{0.46\textwidth}
+\centering
+$S^{-1}=V\Lambda^{-1}V^{T}$\\[4pt]
+\legenda{confere porque $V\Lambda V^{T}\,V\Lambda^{-1}V^{T}=I$}
+\end{column}
+\begin{column}{0.5\textwidth}
+Inverter $S$ é \destaque{inverter os autovalores}: comprimir as direções em que os dados variam muito e esticar as direções em que eles variam pouco. A régua já vem calibrada pela própria nuvem.
+\end{column}
+\end{columns}
+\vspace{6pt}
+\centering\legenda{É a mesma ideia que aparece na ACP: cada direção recebe um peso.}
+\end{frame}
+
+% ---------------- 7. A MÉTRICA ----------------
+\begin{frame}[t]{A distância que desconta a correlação}
+\centering
+$y=V^{T}(x-\mu)$ \qquad
+$d^{2}=(x-\mu)^{T}S^{-1}(x-\mu)=\dfrac{y_1^{2}}{\lambda_1}+\dfrac{y_2^{2}}{\lambda_2}$
+
+\vspace{2pt}
+\imagem[width=13.4cm]{images/fig_sl_geometria.pdf}\\[2pt]
+\legenda{cada quadrado é dividido pelo autovalor do eixo: afastar-se onde há pouca variabilidade custa caro}
+\end{frame}
+
+% ---------------- 8. RANKING ----------------
+\begin{frame}[t]{Quem está mais longe do padrão}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\centering
+\imagem[width=8.1cm]{images/fig_sl_ranking.pdf}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
+\item As cinco mais afastadas: \destaque{9, 15, 13, 20 e 16}.
+\item Nenhuma passa de 2,45 (95\%): 9 e 15 chegam perto.
+\item E nenhuma chega perto de 3,03 (99\%).
+\end{itemize}
+\vspace{2pt}
+\legenda{A cor da barra é a situação legal: verde, dentro; terra, acima só de CCS; dourado, só de CPP; azul, dos dois.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 9. PERFIS ----------------
+\begin{frame}[t]{Dois perfis de problema}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.84]
+\draw[->,black!60] (0,0) -- (7.6,0) node[right,font=\scriptsize]{CCS};
+\draw[->,black!60] (0,0) -- (0,4.7) node[above,font=\scriptsize]{CPP};
+\draw[terra,dashed] (5.2,0) -- (5.2,4.5);
+\draw[terra,dashed] (0,3.1) -- (7.4,3.1);
+\node[terra,font=\scriptsize,above] at (5.2,4.5) {500};
+\node[terra,font=\scriptsize,right] at (7.4,3.1) {300};
+\node[font=\scriptsize,black!55] at (2.6,0.25) {dentro};
+\node[font=\scriptsize,black!55] at (6.3,0.25) {só CCS};
+\node[font=\scriptsize,black!55] at (2.6,4.45) {só CPP};
+\node[font=\scriptsize,black!55] at (6.3,4.45) {os dois};
+\fill[verde] (1.3,0.7) circle (2.6pt) node[left,font=\scriptsize]{13};
+\fill[terra] (6.8,1.1) circle (2.6pt) node[right,font=\scriptsize]{9};
+\fill[dourado] (0.8,3.9) circle (2.6pt) node[left,font=\scriptsize]{15};
+\fill[dourado] (2.9,3.95) circle (2.6pt) node[right,font=\scriptsize]{16};
+\fill[azul] (5.6,3.55) circle (2.6pt) node[right,font=\scriptsize]{14};
+\fill[azul] (6.6,4.15) circle (2.6pt) node[right,font=\scriptsize]{20};
+\draw[->,verde,thick] (4.1,2.3) -- (5.2,2.85) node[right,font=\scriptsize]{$v_1$};
+\draw[->,terra,thick] (4.1,2.3) -- (4.6,1.6) node[below,font=\scriptsize]{$v_2$};
+\fill[black] (4.1,2.3) circle (2.2pt);
+\node[font=\scriptsize,below left] at (4.1,2.3) {$\mu$};
+\end{tikzpicture}\\
+\legenda{esquema dos quadrantes — posições ilustrativas}
+\end{column}
+\begin{column}{0.43\textwidth}
+\begin{block}{Perfil de células}
+UPL 9: CCS 2.147 · CPP 174\\[2pt]
+\legenda{mastite, higiene de ordenha, teste da caneca}
+\end{block}
+\begin{block}{Perfil bacteriano}
+UPL 15: CCS 89 · CPP 360\\[2pt]
+\legenda{resfriamento, tempo de coleta, sanitização}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 10. DISTÂNCIA NÃO É CONFORMIDADE ----------------
+\begin{frame}[t]{Distância não é qualidade}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{UPL 13 — longe, mas ótima}
+\centering CCS 131 · CPP 50 \\[2pt] $d=2{,}22$ (3ª maior)\\[3pt]
+\legenda{os menores valores do grupo: atípica por ser boa}\vspace{2pt}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{block}{UPL 14 — fora da lei, mas típica}
+\centering CCS 619 · CPP 493 \\[2pt] $d=1{,}33$\\[3pt]
+\legenda{acima dos dois limites, na proporção típica do conjunto}\vspace{2pt}
+\end{block}
+\end{column}
+\end{columns}
+\vspace{8pt}
+\begin{alertblock}{A consequência}
+\centering Se a priorização usasse só a distância, a UPL 13 seria visitada antes de propriedades que estão acima do limite. \destaque{Atipicidade e conformidade medem coisas diferentes.}
+\end{alertblock}
+\end{frame}
+
+% ---------------- 11. LIMIAR ----------------
+\begin{frame}[t]{Ranquear não é testar}
+\begin{columns}[T]
+\begin{column}{0.54\textwidth}
+\begin{itemize}\setlength{\itemsep}{7pt}
+\item $d^{2}\sim\chi^{2}(2)$: 5,991 (95\%) e 9,210 (99\%), ou $d=2{,}45$ e $3{,}03$.
+\item Nenhuma UPL passa de 3,03: não há \destaque{outlier} estatístico.
+\item Com $\mu$ e $S$ estimados da amostra, a distribuição exata é a de Hotelling — o limiar é uma \destaque{referência aproximada}.
+\end{itemize}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{block}{O que o método entrega}
+\centering um \destaque{gradiente} de prioridades\\[3pt]
+\legenda{não um veredito sobre quem é ``pior''}
+\end{block}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 12. SENSIBILIDADE ----------------
+\begin{frame}[t]{A escolha das variáveis muda a ordem}
+\begin{columns}[T]
+\begin{column}{0.55\textwidth}
+\centering\scriptsize
+\begin{tabular}{lcccc}
+\toprule
+ & UPL 13 & UPL 4 & UPL 20 & UPL 9 \\
+\midrule
+2 variáveis & 2,22 & 1,20 & 2,00 & 2,41 \\
+6 variáveis & 3,92 & 3,36 & 3,10 & 2,43 \\
+\bottomrule
+\end{tabular}\\[4pt]
+\legenda{6 variáveis: gordura, proteína, lactose, sólidos totais + CCS e CPP}
+\end{column}
+\begin{column}{0.42\textwidth}
+\begin{itemize}\setlength{\itemsep}{5pt}
+\item A UPL 13 sobe para o primeiro lugar: a composição a torna atípica.
+\item A UPL 4 entra em cena: sólidos acima da média.
+\item A UPL 9 cai: composição próxima da média.
+\end{itemize}
+\legenda{limiar de 99\% com 6 variáveis: $d=4{,}10$}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 13. EXTENSÃO ----------------
+\begin{frame}[t]{Da matemática à visita}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Camada 1 — alvo definido}
+\centering \destaque{9, 15, 20, 16}\\[3pt]
+\legenda{atípicas \emph{e} acima de algum limite: intervenção pontual}\vspace{2pt}
+\end{block}
+\begin{block}{Camada 2 — problema sistêmico}
+\centering 6, 8, 14, 1, 12, 21, 5\\[3pt]
+\legenda{acima do limite, mas dentro do padrão: manejo geral}\vspace{2pt}
+\end{block}
+\end{column}
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Fora da lista}
+\centering UPL 13\\[3pt]
+\legenda{atípica, mas dentro dos dois limites — explicar por que ela não entra é tão importante quanto explicar as outras}\vspace{2pt}
+\end{alertblock}
+\vspace{2pt}
+\legenda{O produto é uma lista de visitas em duas camadas, não um ranking de ``melhores e piores''.}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ---------------- 14. FECHO ----------------
+\begin{frame}[t]{Três ideias para levar}
+\begin{enumerate}\setlength{\itemsep}{9pt}
+\item \verde{Autovalores dão a régua}: $S=V\Lambda V^{T}$ transforma a covariância em eixos e pesos, e a inversa pelo espectro dá a métrica.
+\item \verde{A métrica dá o perfil}: o afastamento se decompõe em ``crescimento conjunto'' ($v_1$) e ``troca'' ($v_2$) — células ou bactérias.
+\item \verde{A decisão pede dois critérios}: distância mede atipicidade; a norma mede conformidade. A lista de visitas nasce do cruzamento.
+\end{enumerate}
+\vspace{14pt}
+\centering
+{\Large\color{verde}\bfseries Obrigado!}\\[3pt]
+\legenda{André Ghisleni Raimann · Álgebra Linear · UDESC Oeste}
+\end{frame}
+
+\end{document}

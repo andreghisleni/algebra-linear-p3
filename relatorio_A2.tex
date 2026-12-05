@@ -1,0 +1,541 @@
+% =====================================================================
+%  Relatório — Avaliação P3 de Álgebra Linear (UDESC Oeste)
+%
+%  Estrutura da pasta:
+%      relatorio_A2.tex     (este arquivo)
+%      images/              (fig_a2_mapa.pdf, fig_a2_ranking.pdf,
+%                            fig_a2_geometria.pdf)
+%
+%  Compilar:  pdflatex relatorio_A2.tex   (duas vezes, para sumário e refs)
+%
+%  Atividade 1: distância de Mahalanobis via autovalores e autovetores
+% =====================================================================
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx}              % Times (ABNT)
+\usepackage[top=3cm,left=3cm,right=2cm,bottom=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\graphicspath{{images/}}   % as figuras ficam na subpasta images/
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+
+% ------- ajustes que você pode editar em uma linha -------
+\newcommand{\cidade}{Pinhalzinho, SC}
+\newcommand{\professor}{\rule{5.5cm}{0.4pt}}   % escreva aqui o nome do professor
+
+% ------- títulos no padrão ABNT -------
+\titleformat{\section}{\normalfont\bfseries\MakeUppercase}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalfont\bfseries}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}{\normalfont\itshape}{\thesubsubsection}{1em}{}
+\titlespacing*{\section}{0pt}{18pt}{10pt}
+\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+
+\captionsetup{font=small,labelfont=bf,justification=raggedright,singlelinecheck=false,skip=6pt}
+
+% ------- cabeçalho com número de página no canto superior direito -------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\newcommand{\fonte}[1]{\par\vspace{4pt}{\footnotesize\raggedright Fonte: #1\par}}
+
+\begin{document}
+
+% ======================= CAPA =======================
+\thispagestyle{empty}
+\begin{center}
+{\large\bfseries UNIVERSIDADE DO ESTADO DE SANTA CATARINA}\\[2pt]
+{\normalsize CENTRO DE EDUCAÇÃO SUPERIOR DO OESTE --- CEO}\\[2pt]
+{\normalsize Disciplina: Álgebra Linear}\\[60pt]
+
+{\Large\bfseries PRIORIZAÇÃO DE VISITAS TÉCNICAS EM UNIDADES PRODUTORAS DE LEITE COM A DISTÂNCIA DE MAHALANOBIS}\\[10pt]
+{\large autovalores e autovetores aplicados a indicadores de qualidade do leite}\\[50pt]
+
+{\normalsize Atividade 1 --- Avaliação P3}\\[40pt]
+\end{center}
+
+\begin{flushright}
+\begin{minipage}{8cm}
+\small
+Acadêmico: André Ghisleni Raimann\\[6pt]
+Professor: \professor\\[6pt]
+Disciplina: Álgebra Linear
+\end{minipage}
+\end{flushright}
+
+\vfill
+\begin{center}
+\normalsize \cidade\\
+2026
+\end{center}
+
+% ======================= RESUMO =======================
+\newpage
+\thispagestyle{empty}
+\begin{center}
+{\bfseries RESUMO}
+\end{center}
+\vspace{6pt}
+\noindent
+Este trabalho aplica autovalores e autovetores da matriz de covariância à análise de indicadores de qualidade do leite de 21 Unidades Produtoras de Leite (UPLs) acompanhadas por ações de extensão da UDESC Oeste. O problema é ordenar as propriedades segundo o afastamento em relação ao perfil médio, considerando simultaneamente a contagem de células somáticas (CCS) e a contagem padrão em placas (CPP), indicadores medidos em escalas multiplicativas e correlacionados entre si. Os dados foram transformados por logaritmo decimal e resumidos pelo vetor de médias e pela matriz de covariância $S$; a decomposição espectral $S=V\Lambda V^{T}$ forneceu a métrica de Mahalanobis $d^{2}=(x-\mu)^{T}S^{-1}(x-\mu)=y_1^{2}/\lambda_1+y_2^{2}/\lambda_2$, cuja inversa foi obtida pelo próprio espectro. Os autovalores 0,1418 e 0,0648 explicam 68,6\% e 31,4\% da variabilidade, e o primeiro autovetor indica a direção em que CCS e CPP crescem juntos. As quatro UPLs mais afastadas do centro (9, 15, 20 e 16) coincidem com casos que ultrapassam os limites da Instrução Normativa 76/2018, mas a UPL 13, com o menor CCS e o menor CPP do conjunto, também aparece entre as mais atípicas --- o que mostra que distância e conformidade medem coisas diferentes. Nenhuma propriedade supera o limiar de 99\% da distribuição $\chi^{2}$, de modo que o método ordena prioridades, mas não classifica outliers. A discussão relaciona cada afastamento a um perfil de problema (células ou bactérias) e propõe uma lista de visitas que combina os dois critérios.
+
+\vspace{10pt}
+\noindent\textbf{Palavras-chave:} Álgebra Linear; autovalores e autovetores; distância de Mahalanobis; qualidade do leite; extensão rural.
+
+% ======================= SUMÁRIO =======================
+\newpage
+\renewcommand{\contentsname}{SUMÁRIO}
+\tableofcontents
+
+% ======================= 1 INTRODUÇÃO =======================
+\newpage
+\section{Introdução}
+
+A pecuária leiteira da região Oeste de Santa Catarina é formada, em boa parte, por unidades familiares cuja renda depende da qualidade do leite entregue à indústria. Programas de extensão universitária atuam justamente nesse ponto: levam assistência técnica, ajudam a interpretar laudos e propõem ajustes de manejo. O problema prático é que uma equipe pequena não consegue visitar todas as propriedades ao mesmo tempo e precisa decidir por onde começar. Essa decisão, quando é feita apenas pela intuição, costuma privilegiar um único indicador --- quase sempre a contagem de células somáticas --- e ignora o fato de que os indicadores se movem juntos, cada um com sua própria variabilidade.
+
+Os dados analisados neste trabalho vêm de laudos laboratoriais de leite de 21 Unidades Produtoras de Leite (UPLs) acompanhadas por ações de extensão, com coletas realizadas entre setembro e novembro de 2026. A planilha traz, entre outras informações, a contagem de células somáticas (CCS), expressa em milhares de células por mililitro, e a contagem padrão em placas (CPP), expressa em milhares de unidades formadoras de colônias por mililitro. Os valores observados vão de 89 a 2.147 mil células/mL para CCS e de 50 a 659 mil UFC/mL para CPP. Duas características desse conjunto tornam a análise interessante do ponto de vista da Álgebra Linear: as escalas são multiplicativas (a maior CCS é cerca de 24 vezes a menor) e os dois indicadores são correlacionados, ainda que de forma moderada.
+
+Se as duas variáveis fossem independentes e medidas na mesma unidade, uma simples distância euclidiana resolveria o problema. Não é o caso. A distância euclidiana é sensível à unidade de medida --- um desvio de 100 mil células ``pesa'' mais do que um desvio de 100 mil UFC, apenas porque a variável tem números maiores --- e ignora a correlação, tratando como igualmente graves afastamentos em direções que, na prática, são muito diferentes. A distância de Mahalanobis (MAHALANOBIS, 1936) resolve as duas questões ao mesmo tempo: ela usa a matriz de covariância como régua e, portanto, desconta a escala e a correlação de cada direção. Como essa matriz é simétrica e positiva definida, sua decomposição em autovalores e autovetores é o que dá sentido geométrico à métrica: cada autovetor é um eixo da ``nuvem'' de dados e cada autovalor diz quanto o espaço se estica naquele eixo.
+
+A pergunta que orienta o trabalho é, então: \emph{como ordenar as UPLs segundo o afastamento em relação ao perfil médio, considerando CCS e CPP simultaneamente e respeitando a estrutura de variabilidade dos dados?} O objetivo geral é construir essa ordenação com a distância de Mahalanobis e interpretá-la no contexto da extensão rural. Os objetivos específicos são: (i) descrever o procedimento algébrico que leva do vetor de médias e da matriz de covariância à métrica, incluindo a inversa calculada pelo espectro; (ii) calcular as distâncias das 21 UPLs e verificar a coerência dos resultados com os limites legais da Instrução Normativa 76/2018; (iii) discutir as contribuições e as limitações da aplicação, inclusive por meio de uma análise de sensibilidade com um conjunto maior de variáveis.
+
+O texto está organizado em seis seções. A seção 2 apresenta os conceitos de Álgebra Linear e de estatística multivariada usados no cálculo. A seção 3 descreve os dados, o tratamento aplicado e o procedimento, incluindo uma verificação manual da equação característica $2\times 2$. A seção 4 traz os resultados numéricos, as tabelas e as figuras. A seção 5 discute o que a métrica acrescenta à leitura dos laudos, o que ela não permite concluir e como o resultado pode virar uma lista de visitas. A seção 6 encerra o trabalho com as considerações finais.
+
+% ======================= 2 FUNDAMENTAÇÃO =======================
+\section{Fundamentação teórica}
+
+\subsection{Vetor de médias e matriz de covariância}
+
+Seja $X$ uma matriz de dados com $n$ linhas (as UPLs) e $p$ colunas (os indicadores). Neste trabalho $n=21$ e $p=2$, mas o raciocínio vale para qualquer $p$. Cada linha $x_i \in \mathbb{R}^{p}$ é um vetor que representa uma propriedade no espaço dos indicadores. O vetor de médias e a matriz de covariância amostral (MINGOTI, 2005) são definidos por
+\begin{equation}
+\mu=\frac{1}{n}\sum_{i=1}^{n}x_i
+\qquad\text{e}\qquad
+S=\frac{1}{n-1}\sum_{i=1}^{n}\left(x_i-\mu\right)\left(x_i-\mu\right)^{T}.
+\label{eq:muS}
+\end{equation}
+A matriz $S$ é simétrica ($S^{T}=S$) e positiva definida quando as variáveis não são combinações lineares exatas umas das outras. A diagonal contém as variâncias de cada indicador e os elementos fora da diagonal contêm as covariâncias. O coeficiente de correlação linear entre duas variáveis é a covariância dividida pelo produto dos desvios-padrão; ele resume a mesma informação em uma escala adimensional entre $-1$ e $1$.
+
+A interpretação geométrica é direta: $\mu$ é o centro da nuvem de pontos e $S$ descreve como a nuvem se espalha em torno desse centro. Se as variáveis fossem independentes e tivessem a mesma variância, a nuvem seria uma esfera; se tivessem variâncias diferentes, seria um elipsoide alinhado aos eixos; se fossem correlacionadas, seria um elipsoide inclinado. É essa última situação que aparece nos dados de leite.
+
+\subsection{Autovalores, autovetores e decomposição espectral}
+
+Um vetor não nulo $v$ é autovetor de $S$ se existe um escalar $\lambda$ tal que
+\begin{equation}
+S\,v=\lambda\,v .
+\label{eq:autovetor}
+\end{equation}
+O escalar $\lambda$ é o autovalor associado. Em palavras: a transformação representada por $S$ não gira o vetor $v$, apenas o estica ou o comprime por um fator $\lambda$. Os autovalores são as raízes da equação característica $\det(S-\lambda I)=0$. No caso $2\times 2$ essa equação se escreve de forma especialmente simples,
+\begin{equation}
+\lambda^{2}-\operatorname{tr}(S)\,\lambda+\det(S)=0,
+\label{eq:carac2x2}
+\end{equation}
+porque o traço é a soma dos autovalores e o determinante é o produto deles. Esses dois invariantes servem como conferência rápida de qualquer resultado obtido por software.
+
+Como $S$ é simétrica (STRANG, 2010; LAY, 2018), seus autovetores podem ser escolhidos ortonormais e a matriz $V$, que os tem como colunas, é ortogonal ($V^{T}V=I$). Nesse caso vale a decomposição espectral
+\begin{equation}
+S=V\Lambda V^{T},
+\label{eq:espectral}
+\end{equation}
+em que $\Lambda=\operatorname{diag}(\lambda_1,\lambda_2)$ reúne os autovalores. A equação \eqref{eq:espectral} diz que aplicar $S$ a um vetor é o mesmo que: mudar para o sistema de coordenadas dos autovetores (multiplicar por $V^{T}$), esticar cada coordenada pelo autovalor correspondente (multiplicar por $\Lambda$) e voltar ao sistema original (multiplicar por $V$). Em duas dimensões, os autovetores são os eixos do elipsoide e os autovalores são os quadrados dos semieixos.
+
+\subsection{A inversa calculada pelo espectro}
+
+A distância de Mahalanobis exige $S^{-1}$, e há uma forma elegante de obtê-la sem decorar a fórmula da inversa $2\times 2$. Como $V$ é ortogonal, $V^{-1}=V^{T}$; multiplicando \eqref{eq:espectral} à esquerda por $V^{T}$ e à direita por $V$, obtém-se $\Lambda=V^{T}SV$. Invertendo os dois lados,
+\begin{equation}
+S^{-1}=V\Lambda^{-1}V^{T}
+=V\begin{pmatrix}1/\lambda_1 & 0\\ 0 & 1/\lambda_2\end{pmatrix}V^{T}.
+\label{eq:inversa}
+\end{equation}
+A verificação é imediata: $S\,S^{-1}=V\Lambda V^{T}V\Lambda^{-1}V^{T}=V\Lambda\Lambda^{-1}V^{T}=VV^{T}=I$. A vantagem dessa forma (MEYER, 2000) não é só computacional: ela mostra que inverter $S$ é inverter os autovalores, isto é, \emph{comprimir} as direções em que os dados variam muito e \emph{esticar} as direções em que eles variam pouco. É exatamente esse comportamento que a métrica precisa ter.
+
+\subsection{Formas quadráticas e a distância de Mahalanobis}
+
+Definindo a mudança de coordenadas
+\begin{equation}
+y=V^{T}\left(x-\mu\right),
+\label{eq:y}
+\end{equation}
+cada componente $y_k$ é a projeção do desvio $x-\mu$ sobre o autovetor $v_k$. A distância de Mahalanobis ao quadrado é a forma quadrática
+\begin{equation}
+d^{2}(x)=\left(x-\mu\right)^{T}S^{-1}\left(x-\mu\right)
+=y^{T}\Lambda^{-1}y
+=\frac{y_1^{2}}{\lambda_1}+\frac{y_2^{2}}{\lambda_2}.
+\label{eq:mahalanobis}
+\end{equation}
+A última igualdade é a chave da interpretação: a distância é uma soma de quadrados, cada um dividido pelo autovalor do eixo correspondente. Afastamentos em direções de grande variabilidade custam pouco; afastamentos em direções de pequena variabilidade custam muito. É por isso que a métrica ``desconta'' a correlação: ela mede o afastamento em unidades de desvio-padrão ao longo dos eixos naturais da nuvem.
+
+A mesma ideia pode ser vista como uma transformação geométrica. O conjunto dos pontos que estão à mesma distância $c$ de $\mu$ é, no espaço $y$, a circunferência $y_1^{2}+y_2^{2}=c^{2}$; no espaço original, ela se transforma na elipse
+\begin{equation}
+\frac{y_1^{2}}{\lambda_1 c^{2}}+\frac{y_2^{2}}{\lambda_2 c^{2}}=1,
+\label{eq:elipse}
+\end{equation}
+com semieixos $c\sqrt{\lambda_1}$ e $c\sqrt{\lambda_2}$ nas direções de $v_1$ e $v_2$. A Figura~\ref{fig:geometria} ilustra essa passagem: a mesma ``bola'' é um círculo no espaço descorrelacionado e um elipsoide inclinado no espaço original.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_a2_geometria.pdf}
+\caption{A métrica de Mahalanobis como mudança de geometria: no espaço das coordenadas $y$ (à esquerda), a bola de raio $c$ é um círculo; no espaço original (à direita), a mesma bola é uma elipse com semieixos $c\sqrt{\lambda_k}$ nas direções dos autovetores.}
+\label{fig:geometria}
+\fonte{elaboração própria.}
+\end{figure}
+
+\subsection{Leitura estatística e limiar}
+
+Se o vetor $x$ segue uma distribuição normal multivariada com média $\mu$ e matriz de covariância $S$, então $d^{2}$ segue uma distribuição $\chi^{2}$ com $p$ graus de liberdade. Para $p=2$, os quantis de 95\% e 99\% são 5,991 e 9,210, o que corresponde a distâncias de 2,448 e 3,035. Um ponto com $d$ acima desses valores seria considerado atípico em relação à nuvem. Há uma ressalva importante (HOTELLING, 1931): quando $\mu$ e $S$ são estimados a partir da própria amostra --- como aqui ---, a distribuição exata é a de Hotelling, não a $\chi^{2}$, e a aproximação é tanto pior quanto menor for $n$. Com $n=21$ e $p=2$ a aproximação é razoável como referência, mas os limiares devem ser lidos como aproximados, e não como um teste formal. Essa distinção é retomada na discussão.
+
+% ======================= 3 MÉTODOS =======================
+\section{Materiais e métodos}
+
+\subsection{Dados}
+
+Foram utilizados os resultados da aba ``Qualidade do leite'' da planilha de análises fornecida pela equipe do projeto, com 21 registros, um por propriedade, coletados entre 21 de setembro e 18 de novembro de 2026. As variáveis usadas nesta análise são a contagem de células somáticas (CCS), em mil células por mililitro, e a contagem padrão em placas (CPP), em mil unidades formadoras de colônias por mililitro. A Tabela~\ref{tab:desc} resume a distribuição das duas variáveis.
+
+\begin{table}[htbp]
+\centering
+\caption{Estatísticas descritivas de CCS e CPP nas 21 UPLs (set.--nov. 2026)}
+\label{tab:desc}
+\small
+\begin{tabular}{lrr}
+\toprule
+Estatística & CCS (mil células/mL) & CPP (mil UFC/mL) \\
+\midrule
+Mínimo            & 89      & 50 \\
+1º quartil        & 214     & 149 \\
+Mediana           & 353     & 181 \\
+3º quartil        & 627     & 360 \\
+Máximo            & 2.147   & 659 \\
+Média             & 508,7   & 253,6 \\
+Desvio-padrão     & 479,6   & 171,2 \\
+Média geométrica  & 368,8   & 206,3 \\
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria a partir da planilha de análises.}
+\end{table}
+
+Duas observações orientam o tratamento. A primeira é a assimetria: a média de CCS (508,7) é bem maior que a mediana (353), o que indica uma cauda longa à direita, puxada pelas propriedades com contagens muito altas. A segunda é a diferença de escala entre as variáveis: o desvio-padrão de CCS é quase três vezes o de CPP, de modo que uma distância euclidiana daria à CCS um peso muito maior apenas por causa da unidade.
+
+\subsection{Transformação logarítmica}
+
+Contagens microbiológicas são naturalmente multiplicativas: passar de 100 para 200 mil células é o mesmo que passar de 1.000 para 2.000, mas a diferença absoluta é dez vezes maior no segundo caso. Para colocar as duas variáveis em uma escala comparável e simétrica em relação às razões, aplicou-se o logaritmo decimal:
+\begin{equation}
+x=\left(\log_{10}\text{CCS},\ \log_{10}\text{CPP}\right).
+\label{eq:log}
+\end{equation}
+A transformação tem duas consequências verificáveis. A primeira é que a correlação entre os indicadores muda: na escala original ela é $r=0,206$; na escala logarítmica, $r=0,327$. A diferença mostra que a relação entre CCS e CPP não é linear nos valores brutos, e que a escala log captura melhor a estrutura de crescimento conjunto. A segunda é que os desvios-padrão ficam próximos --- 0,3505 e 0,2894 em unidades log --- o que reduz o domínio artificial de uma variável sobre a outra. O logaritmo é, portanto, parte do modelo, e não um detalhe cosmético; por isso ele aparece explicitamente nos resultados.
+
+\subsection{Procedimento}
+
+O cálculo seguiu cinco passos, todos implementados em Python com a biblioteca NumPy (Apêndice~A):
+
+\begin{enumerate}[label=\textbf{\arabic*.},leftmargin=1.2cm,itemsep=2pt]
+\item Montagem da matriz $X$ (21 $\times$ 2) com as coordenadas logarítmicas de CCS e CPP.
+\item Cálculo do vetor de médias $\mu$ e da matriz de covariância $S$, conforme a equação \eqref{eq:muS}.
+\item Resolução da equação característica \eqref{eq:carac2x2} (BOLDRINI et al., 1986) e obtenção dos autovalores $\lambda_1\geq\lambda_2$, com os autovetores ortonormais em $V$.
+\item Cálculo da inversa pelo espectro, equação \eqref{eq:inversa}, e das distâncias $d$ pela equação \eqref{eq:mahalanobis}, para as 21 UPLs.
+\item Comparação das distâncias com os limites da Instrução Normativa 76/2018 e com os limiares $\chi^{2}$ de 95\% e 99\%.
+\end{enumerate}
+
+\subsection{Verificação manual da equação característica}
+\label{sec:manual}
+
+Para que o procedimento não fique dependente de software, a equação característica foi resolvida à mão com os valores obtidos. A matriz de covariância é
+\[
+S=\begin{pmatrix}0{,}1228 & 0{,}0332\\ 0{,}0332 & 0{,}0838\end{pmatrix}.
+\]
+O traço é $\operatorname{tr}(S)=0{,}1228+0{,}0838=0{,}2066$ e o determinante é $\det(S)=0{,}1228\times0{,}0838-0{,}0332^{2}=0{,}010291-0{,}001102=0{,}009189$. Substituindo em \eqref{eq:carac2x2},
+\[
+\lambda^{2}-0{,}2066\,\lambda+0{,}009189=0
+\]
+\[
+\lambda=\frac{0{,}2066\pm\sqrt{0{,}2066^{2}-4\times0{,}009189}}{2}
+=\frac{0{,}2066\pm0{,}0770}{2},
+\]
+o que fornece $\lambda_1=0{,}1418$ e $\lambda_2=0{,}0648$. A conferência é imediata: a soma é 0,2066 (o traço) e o produto é 0,00919 (o determinante).
+
+O primeiro autovetor sai da primeira linha de $S-\lambda_1 I$:
+\[
+\left(0{,}1228-0{,}1418\right)v_1+0{,}0332\,v_2=0
+\quad\Longrightarrow\quad
+-0{,}0190\,v_1+0{,}0332\,v_2=0,
+\]
+\[
+v_2=\frac{0{,}0190}{0{,}0332}\,v_1=0{,}572\,v_1 .
+\]
+Normalizando para que a norma seja 1, obtém-se $v_1=(0{,}868;\ 0{,}496)$ e, por ortogonalidade, $v_2=(0{,}496;\ -0{,}868)$. O ângulo do primeiro eixo em relação ao eixo das abscissas é $\arctan(0{,}572)\approx29{,}7^{\circ}$, o que já antecipa a leitura: a nuvem cresce na diagonal, com CCS e CPP aumentando juntos.
+
+\subsection{Análise de sensibilidade}
+
+Como a escolha das variáveis altera qualquer métrica multivariada, repetiu-se o cálculo com seis variáveis: gordura, proteína verdadeira, lactose e sólidos totais (composição), além das duas coordenadas logarítmicas. Nesse caso $p=6$, o limiar de 99\% da $\chi^{2}$ é 16,812, o que corresponde a $d=4,10$. O objetivo não é substituir a análise principal, e sim verificar se as prioridades se mantêm quando o modelo fica mais exigente.
+
+\subsection{Ferramentas e verificação}
+
+Os cálculos foram implementados em Python, com as bibliotecas NumPy, pandas e Matplotlib. O script \texttt{analise\_upls.py}, entregue junto com este relatório, lê a planilha original --- sem exigir exportação prévia --- e reproduz a tabela de distâncias, o arquivo de resultados e as figuras do trabalho; a opção \texttt{-{}-variaveis} permite repetir a análise com qualquer conjunto de colunas, inclusive as seis da seção anterior. Como a autoria do trabalho é de um estudante de Matemática e não de um especialista em qualidade do leite, a compreensão dos indicadores e dos limites legais contou com apoio de ferramentas de inteligência artificial, usadas como material de estudo para entrar no assunto; a escolha do método, a implementação, as verificações e a interpretação dos resultados são do autor.
+
+Para que o resultado não dependa da confiança no software, dois pontos foram conferidos à mão: a equação característica, resolvida na seção~\ref{sec:manual}, e a distância completa da UPL 9, recalculada passo a passo. Os valores coincidem com os do script até a terceira casa decimal ($d=2{,}411$), o que valida tanto a implementação quanto os dados de entrada.
+
+% ======================= 4 RESULTADOS =======================
+\section{Resultados}
+
+\subsection{O espectro da matriz de covariância}
+
+Aplicando \eqref{eq:muS} aos dados transformados, obtém-se o vetor de médias
+\[
+\mu=\left(2{,}5668;\ 2{,}3145\right),
+\]
+que corresponde, na escala original, a 368,8 mil células/mL de CCS e 206,3 mil UFC/mL de CPP --- os mesmos valores da média geométrica da Tabela~\ref{tab:desc}. A matriz $S$ é a que aparece na seção 3.4.
+
+Os autovalores e autovetores estão na Tabela~\ref{tab:espectro}. O primeiro componente concentra 68,6\% da variabilidade total e o segundo, 31,4\%. Como há apenas duas variáveis, os dois componentes somam 100\%; a decomposição aqui não serve para reduzir dimensão, e sim para \emph{reorientar} o sistema de coordenadas segundo a forma da nuvem.
+
+\begin{table}[htbp]
+\centering
+\caption{Autovalores, variância explicada e autovetores da matriz de covariância das coordenadas logarítmicas}
+\label{tab:espectro}
+\small
+\begin{tabular}{crrrr}
+\toprule
+Componente & Autovalor $\lambda_k$ & Variância (\%) & Acumulada (\%) & Autovetor $v_k$ \\
+\midrule
+1 & 0,1418 & 68,6 & 68,6  & $(0{,}868;\ 0{,}496)$ \\
+2 & 0,0648 & 31,4 & 100,0 & $(0{,}496;\ -0{,}868)$ \\
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria.}
+\end{table}
+
+A leitura dos autovetores (JOLLIFFE, 2002; HAIR et al., 2009) é o ponto em que a Álgebra Linear vira interpretação. As duas cargas do primeiro autovetor são positivas e de magnitude parecida: quem se afasta na direção de $v_1$ tem CCS e CPP altos ao mesmo tempo, ou baixos ao mesmo tempo. É um eixo de \emph{crescimento conjunto} dos dois indicadores. O segundo autovetor tem sinais opostos: quem se afasta na direção de $v_2$ tem CCS alta e CPP baixa, ou o contrário. É um eixo de \emph{troca} entre os dois indicadores, e é nele que os diferentes tipos de problema vão se separar. Como $\lambda_1$ é mais que o dobro de $\lambda_2$, afastamentos na direção de $v_2$ são mais ``caros'' na métrica do que afastamentos equivalentes na direção de $v_1$.
+
+\subsection{As distâncias das 21 UPLs}
+
+A Tabela~\ref{tab:dist} apresenta, para cada propriedade, as contagens originais, as coordenadas logarítmicas, a distância de Mahalanobis e a situação em relação aos limites da Instrução Normativa 76/2018 (BRASIL, 2018a) (CCS de até 500 mil células/mL e CPP de até 300 mil UFC/mL, avaliados pela média geométrica trimestral). A Figura~\ref{fig:ranking} ordena as mesmas distâncias.
+
+\begin{longtable}{crrrrc}
+\caption{Distância de Mahalanobis das 21 UPLs no plano das coordenadas logarítmicas e situação em relação aos limites da IN 76/2018}
+\label{tab:dist}\\
+\toprule
+UPL & CCS & CPP & $\log_{10}$ CCS & $\log_{10}$ CPP & $d$ \\
+\midrule
+\endfirsthead
+\toprule
+UPL & CCS & CPP & $\log_{10}$ CCS & $\log_{10}$ CPP & $d$ \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ 9 & 2.147 & 174 & 3,3318 & 2,2405 & 2,411 \\
+15 &    89 & 360 & 1,9494 & 2,5563 & 2,309 \\
+13 &   131 &  50 & 2,1173 & 1,6990 & 2,216 \\
+20 & 1.356 & 619 & 3,1323 & 2,7917 & 2,003 \\
+16 &   353 & 659 & 2,5478 & 2,8189 & 1,863 \\
+19 &   132 & 107 & 2,1206 & 2,0294 & 1,408 \\
+ 5 &   214 & 381 & 2,3304 & 2,5809 & 1,383 \\
+10 &   305 &  86 & 2,4843 & 1,9345 & 1,329 \\
+14 &   619 & 493 & 2,7917 & 2,6928 & 1,327 \\
+ 1 &   778 & 149 & 2,8910 & 2,1732 & 1,247 \\
+ 4 &   229 &  94 & 2,3598 & 1,9731 & 1,199 \\
+17 &   157 & 181 & 2,1959 & 2,2577 & 1,070 \\
+ 2 &   167 & 167 & 2,2227 & 2,2227 & 0,982 \\
+ 6 &   698 & 337 & 2,8439 & 2,5276 & 0,938 \\
+ 8 &   538 & 372 & 2,7308 & 2,5705 & 0,904 \\
+12 &   627 & 163 & 2,7973 & 2,2122 & 0,891 \\
+21 &   691 & 200 & 2,8395 & 2,3010 & 0,841 \\
+18 &   419 & 142 & 2,6222 & 2,1523 & 0,667 \\
+11 &   277 & 191 & 2,4425 & 2,2810 & 0,355 \\
+ 7 &   349 & 164 & 2,5428 & 2,2148 & 0,348 \\
+ 3 &   407 & 237 & 2,6096 & 2,3747 & 0,216 \\
+\end{longtable}
+\fonte{elaboração própria. CCS em mil células/mL; CPP em mil UFC/mL.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_a2_ranking.pdf}
+\caption{Distância de Mahalanobis de cada UPL, ordenada, com os limiares aproximados de 95\% (2,45) e 99\% (3,03) da distribuição $\chi^{2}$ com dois graus de liberdade. As cores indicam a situação em relação à IN 76/2018.}
+\label{fig:ranking}
+\fonte{elaboração própria.}
+\end{figure}
+
+As cinco propriedades mais afastadas do centro são as UPLs 9 (2,41), 15 (2,31), 13 (2,22), 20 (2,00) e 16 (1,86). Nenhuma ultrapassa o limiar de 95\% (2,45), embora as duas primeiras --- 9 e 15 --- cheguem perto, e o limiar de 99\% (3,03) fica bem mais distante de todas. Em outras palavras, o conjunto não contém um outlier estatístico evidente; o que existe é um gradiente, com algumas propriedades bem mais afastadas do perfil médio do que as demais.
+
+A decomposição da distância ajuda a entender por que cada uma se afasta. Para a UPL 9, o desvio em relação à média é $\log_{10}(2.147/368{,}8)=0{,}765$ em CCS e $\log_{10}(174/206{,}3)=-0{,}074$ em CPP; projetando sobre os autovetores, obtêm-se $y_1=0{,}63$ e $y_2=0{,}44$, e portanto
+\[
+d^{2}=\frac{0{,}63^{2}}{0{,}1418}+\frac{0{,}44^{2}}{0{,}0648}=2{,}77+3{,}03=5{,}80
+\quad\Longrightarrow\quad d=2{,}41 .
+\]
+Os dois termos pesam quase igualmente: a UPL 9 é atípica tanto por estar muito acima em CCS quanto por estar abaixo em CPP, o que a coloca na direção do segundo autovetor. Já a UPL 13, com CCS de 131 e CPP de 50, tem $y_1=-0{,}70$ e $y_2=0{,}31$, o que dá $d^{2}=3{,}41+1{,}50=4{,}91$ e $d=2{,}22$. Nesse caso o afastamento vem sobretudo do primeiro eixo: a propriedade está no extremo inferior da nuvem, com os dois indicadores muito baixos.
+
+\subsection{Os perfis de problema}
+
+A Figura~\ref{fig:mapa} cruza as duas leituras: a posição de cada UPL no plano logarítmico, as elipses de 95\% e 99\% e os limites legais. As linhas tracejadas dividem o plano em quatro quadrantes, e é neles que aparece a tipologia dos problemas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.80\textwidth]{fig_a2_mapa.pdf}
+\caption{UPLs no plano das coordenadas logarítmicas de CCS e CPP, com as elipses de 95\% e 99\% da distância de Mahalanobis, os autovetores $v_1$ e $v_2$ a partir da média e os limites da IN 76/2018.}
+\label{fig:mapa}
+\fonte{elaboração própria.}
+\end{figure}
+
+Quatro propriedades estão acima dos dois limites (6, 8, 14 e 20), quatro estão acima apenas de CCS (1, 9, 12 e 21), três estão acima apenas de CPP (5, 15 e 16) e dez estão dentro dos dois limites. Os casos que combinam afastamento elevado e limite ultrapassado desenham dois perfis distintos. A UPL 9 tem CCS de 2.147 e CPP de 174: o padrão é de células somáticas, associado a mastite e a higiene de ordenha. A UPL 15 faz o oposto, com CCS de 89 e CPP de 360: o padrão é bacteriano, associado a resfriamento, tempo de coleta e sanitização de equipamentos. A UPL 20 reúne os dois problemas (1.356 e 619), e a UPL 16 tem CPP alto (659) com CCS baixa (353).
+
+\subsection{Distância não é conformidade}
+
+Um resultado que merece destaque é a diferença entre estar longe do padrão e estar fora da lei. A UPL 14 está acima dos dois limites (619 mil células/mL e 493 mil UFC/mL) e, ainda assim, tem distância de apenas 1,33 --- menor que a de seis propriedades que estão dentro dos limites. O motivo é geométrico: o desvio da UPL 14 é quase todo na direção de $v_1$, o eixo em que a nuvem é mais alongada e, portanto, o eixo em que a métrica ``perdoa'' mais. Em termos práticos, essa propriedade tem os dois indicadores altos, mas na proporção típica do conjunto: o problema dela é sistêmico, não pontual.
+
+O caso simétrico é a UPL 13, que tem o menor CCS (131) e o menor CPP (50) do grupo e aparece como a terceira mais atípica. Ela está longe do centro porque produz indicadores muito baixos nos dois eixos, e não porque tenha um problema. Se a lista de prioridades fosse feita apenas pela distância, a UPL 13 seria visitada antes de propriedades com limites ultrapassados --- o que seria um erro de gestão. A conclusão é que a distância de Mahalanobis mede \emph{atipicidade}, não \emph{qualidade}; a priorização precisa combinar os dois critérios.
+
+\subsection{Análise de sensibilidade}
+
+A Tabela~\ref{tab:sens} compara as distâncias calculadas com duas e com seis variáveis. A ordem muda de forma relevante: a UPL 13 sobe para o primeiro lugar (3,92), a UPL 4 entra em segundo (3,36) e a UPL 9 deixa o grupo das cinco primeiras. Nenhuma propriedade ultrapassa o limiar de 99\% com seis variáveis (4,10), embora a UPL 13 fique próxima.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparação das distâncias com duas variáveis (CCS e CPP) e com seis variáveis (composição e contagens)}
+\label{tab:sens}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& UPL 13 & UPL 4 & UPL 20 & UPL 16 & UPL 19 & UPL 9 \\
+\midrule
+$d$ com 2 variáveis & 2,22 & 1,20 & 2,00 & 1,86 & 1,41 & 2,41 \\
+$d$ com 6 variáveis & 3,92 & 3,36 & 3,10 & 2,95 & 2,51 & 2,43 \\
+\bottomrule
+\end{tabular}
+\fonte{elaboração própria. Limiar de 99\% com seis variáveis: $d=4{,}10$.}
+\end{table}
+
+A mudança não é um defeito do método, e sim uma informação: a noção de ``perfil típico'' depende das variáveis incluídas. Quando se acrescenta a composição, a UPL 4 passa a se destacar --- ela tem teores de sólidos acima da média, o que a torna atípica em um espaço mais rico ---, enquanto a UPL 9, cuja composição é próxima da média, perde posição. Para a extensão, isso significa que a lista de prioridades deve declarar explicitamente quais indicadores foram considerados.
+
+% ======================= 5 DISCUSSÃO =======================
+\section{Discussão}
+
+\subsection{O que a Álgebra Linear acrescenta}
+
+A contribuição da Álgebra Linear neste problema não está em calcular uma média ou uma variância, e sim em \emph{reorientar o espaço} segundo a forma da nuvem de dados. A decomposição espectral $S=V\Lambda V^{T}$ faz três coisas ao mesmo tempo: identifica as direções em que os dados se organizam (os autovetores), mede quanto cada direção pesa (os autovalores) e permite inverter a matriz sem recorrer a fórmulas decoradas (a inversa pelo espectro). Sem esse ferramental, a distância entre duas propriedades seria apenas uma diferença de números; com ele, a distância passa a ser uma medida de quanto uma propriedade se afasta do comportamento coletivo, já descontadas a escala e a correlação.
+
+Há um ganho interpretativo específico nos autovetores. O primeiro eixo, com cargas de mesmo sinal, traduz o crescimento conjunto de CCS e CPP, que é o comportamento esperado quando o problema é geral (rebanho, tanque, manejo como um todo). O segundo eixo, com cargas opostas, separa os problemas de células dos problemas de bactérias. Essa separação não é imposta pelo analista: ela emerge da matriz de covariância e pode ser lida diretamente nas cargas. É um exemplo claro de como um objeto abstrato --- um autovetor --- organiza uma decisão concreta.
+
+\subsection{Contribuições para a extensão}
+
+O produto mais direto é uma lista de visitas em duas camadas. A primeira camada reúne as propriedades que estão simultaneamente afastadas do padrão e acima de pelo menos um limite: 9 (células), 15 (bactérias), 20 (os dois) e 16 (bactérias). São casos em que a visita tem alvo definido e em que uma intervenção pontual tem chance de resolver o problema. A segunda camada reúne as propriedades que estão acima de algum limite, mas dentro do padrão de variabilidade: 6, 8, 14 (os dois), 1, 12, 21 (CCS) e 5 (CPP). Nelas o problema parece sistêmico, e a conversa tende a ser sobre manejo geral, não sobre um ajuste isolado. A UPL 13, atípica mas dentro dos limites, não entra na lista de prioridade --- e explicar por que ela não entra é tão importante quanto explicar por que as outras entram.
+
+Para cada perfil, a conversa técnica muda. No perfil de células, o roteiro envolve teste da caneca, identificação de animais com mastite, ordenha e desinfecção de tetos, manutenção do equipamento. No perfil bacteriano, envolve temperatura e tempo de resfriamento, higienização do tanque e da ordenhadeira, qualidade da água usada na limpeza e tempo entre a coleta e a chegada ao laticínio. É essa distinção que transforma um ranking em um roteiro de visita.
+
+\subsection{Limitações}
+
+A primeira limitação é o tamanho da amostra. Com $n=21$ e duas variáveis, a estimativa da matriz de covariância tem 20 graus de liberdade, o que é suficiente para uma análise exploratória, mas insuficiente para tratar os limiares como teste formal. A distribuição exata nesse caso é a de Hotelling, e não a $\chi^{2}$; os valores de 2,45 e 3,03 devem ser lidos como referências aproximadas.
+
+A segunda é a natureza dos dados. Há uma única amostra por propriedade, enquanto a Instrução Normativa 76/2018 avalia CCS e CPP pela média geométrica de amostras trimestrais. Uma amostra acima do limite é, portanto, um alerta, e não uma não conformidade; o texto evita a expressão ``não conforme'' justamente por isso. Também não há série temporal, o que impede qualquer conclusão sobre tendência.
+
+A terceira é o modelo. A transformação logarítmica foi uma escolha, e não uma imposição dos dados; ela melhora a simetria e reduz o domínio de escala, mas altera as distâncias. A hipótese de normalidade multivariada, necessária para os limiares $\chi^{2}$, é uma aproximação. E a análise de sensibilidade mostrou que a inclusão de variáveis de composição muda a ordem das prioridades, o que é esperado em qualquer método multivariado.
+
+A quarta é interpretativa. A distância mede atipicidade em relação a uma amostra pequena, não qualidade intrínseca do leite, e não estabelece causalidade. Dizer que a UPL 9 é a mais atípica não é dizer que ela é a pior: é dizer que ela se afasta mais do comportamento coletivo em uma direção específica --- a de células somáticas altas com CPP baixa.
+
+% ======================= 6 CONCLUSÃO =======================
+\section{Considerações finais}
+
+A aplicação mostrou que a distância de Mahalanobis, construída a partir dos autovalores e autovetores da matriz de covariância, organiza os indicadores de qualidade do leite de uma forma que a leitura isolada de cada laudo não permite. O procedimento é curto --- um vetor de médias, uma matriz $2\times2$, uma equação característica e uma forma quadrática ---, mas o resultado é rico: as quatro propriedades mais afastadas do padrão coincidem com casos que ultrapassam limites legais, e a direção do afastamento distingue problemas de células de problemas de bactérias.
+
+O resultado mais instrutivo, porém, é o contraexemplo. A UPL 13 tem o melhor leite do conjunto em CCS e CPP e, ainda assim, aparece entre as mais atípicas; a UPL 14 está acima dos dois limites e aparece como típica. A distância e a conformidade medem coisas diferentes, e a priorização só faz sentido quando as duas são combinadas. Reconhecer isso é parte do trabalho, e não uma limitação a esconder.
+
+Como continuidade, três caminhos são naturais: repetir o cálculo com as médias trimestrais, quando houver mais amostras; incorporar outras variáveis (composição, crioscopia, qualidade da água) em uma versão com mais dimensões; e transformar o resultado em um painel simples, com a posição de cada propriedade e o tipo de problema sugerido, para uso da equipe de extensão nas visitas.
+
+% ======================= REFERÊNCIAS =======================
+\newpage
+\renewcommand{\refname}{REFERÊNCIAS}
+\makeatletter
+\renewcommand{\@biblabel}[1]{}
+\def\@openbib@code{\setlength{\leftmargin}{0pt}\setlength{\labelwidth}{0pt}\setlength{\labelsep}{0pt}}
+\makeatother
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}
+\small
+
+\bibitem[(BOLDRINI et al., 1986)]{boldrini}
+BOLDRINI, J. L.; COSTA, S. I. R.; FIGUEIREDO, V. L.; WETZLER, H. G. \textbf{Álgebra linear}. 3. ed. São Paulo: Harbra, 1986.
+
+\bibitem[(BRASIL, 2018a)]{in76}
+BRASIL. Ministério da Agricultura, Pecuária e Abastecimento. \textbf{Instrução Normativa nº 76, de 26 de novembro de 2018}. Aprova os regulamentos técnicos que fixam a identidade e as características de qualidade que devem apresentar o leite cru refrigerado, o leite pasteurizado e o leite pasteurizado tipo A. Diário Oficial da União, Brasília, 30 nov. 2018.
+
+\bibitem[(BRASIL, 2018b)]{in77}
+BRASIL. Ministério da Agricultura, Pecuária e Abastecimento. \textbf{Instrução Normativa nº 77, de 26 de novembro de 2018}. Estabelece critérios e procedimentos para a produção, acondicionamento, conservação, transporte, seleção e recepção do leite cru. Diário Oficial da União, Brasília, 2018.
+
+\bibitem[(HAIR et al., 2009)]{hair}
+HAIR, J. F.; BLACK, W. C.; BABIN, B. J.; ANDERSON, R. E.; TATHAM, R. L. \textbf{Análise multivariada de dados}. 6. ed. Porto Alegre: Bookman, 2009.
+
+\bibitem[(HOTELLING, 1931)]{hotelling}
+HOTELLING, H. The generalization of Student's ratio. \textbf{Annals of Mathematical Statistics}, v. 2, n. 3, p. 360--378, 1931.
+
+\bibitem[(JOLLIFFE, 2002)]{jolliffe}
+JOLLIFFE, I. T. \textbf{Principal component analysis}. 2. ed. New York: Springer, 2002.
+
+\bibitem[(LAY, 2018)]{lay}
+LAY, D. C. \textbf{Álgebra linear e suas aplicações}. 5. ed. Rio de Janeiro: LTC, 2018.
+
+\bibitem[(MAHALANOBIS, 1936)]{mahalanobis}
+MAHALANOBIS, P. C. On the generalized distance in statistics. \textbf{Proceedings of the National Institute of Sciences of India}, v. 2, n. 1, p. 49--55, 1936.
+
+\bibitem[(MEYER, 2000)]{meyer}
+MEYER, C. D. \textbf{Matrix analysis and applied linear algebra}. Philadelphia: SIAM, 2000.
+
+\bibitem[(MINGOTI, 2005)]{mingoti}
+MINGOTI, S. A. \textbf{Análise de dados através de métodos de estatística multivariada}: uma abordagem aplicada. Belo Horizonte: Editora UFMG, 2005.
+
+\bibitem[(STRANG, 2010)]{strang}
+STRANG, G. \textbf{Álgebra linear e suas aplicações}. 4. ed. São Paulo: Cengage Learning, 2010.
+
+\end{thebibliography}
+
+% ======================= APÊNDICES =======================
+\newpage
+\section*{APÊNDICE A --- CÓDIGO DE REPRODUÇÃO}
+\addcontentsline{toc}{section}{APÊNDICE A --- Código de reprodução}
+\noindent
+O script \texttt{analise\_upls.py}, que acompanha este relatório, lê a planilha original, gera a tabela de distâncias e as figuras do trabalho e aceita qualquer conjunto de colunas pela opção \texttt{-{}-variaveis}. O trecho abaixo é o núcleo do cálculo, na versão mínima que reproduz todos os números deste relatório; ele supõe que a aba ``Qualidade do leite'' foi exportada para um arquivo CSV com separador de campo vírgula.
+
+\begin{verbatim}
+import numpy as np, pandas as pd
+
+df = pd.read_csv("leite.csv")          # aba exportada em CSV
+df.columns = [c.strip() for c in df.columns]
+ccs = df["CCS (x1.000 celulas/mL)"].astype(float).values
+cpp = df["CPP (x1.000 UFC/mL)"].astype(float).values
+
+X  = np.column_stack([np.log10(ccs), np.log10(cpp)])
+mu = X.mean(0)                          # vetor de medias
+S  = np.cov(X.T, ddof=1)                # matriz de covariancia 2x2
+print("traco", np.trace(S), "det", np.linalg.det(S))
+
+lam, V = np.linalg.eigh(S)              # S = V diag(lam) V'
+o = lam.argsort()[::-1]; lam, V = lam[o], V[:, o]
+print("autovalores", lam, "percentual", 100*lam/lam.sum())
+
+Sinv = V @ np.diag(1/lam) @ V.T         # inversa pelo espectro
+D    = X - mu
+d2   = np.einsum("ij,jk,ik->i", D, Sinv, D)
+print("distancias", np.sqrt(d2))
+print("limiares 95% e 99%", np.sqrt(5.991), np.sqrt(9.210))
+\end{verbatim}
+
+\vspace{6pt}
+\noindent
+O resultado impresso deve coincidir com a Tabela~\ref{tab:dist}: autovalores 0,1418 e 0,0648; traço 0,2066; determinante 0,00919; distância máxima 2,41 (UPL 9). Em GeoGebra, a mesma conta pode ser conferida digitando a matriz e pedindo \texttt{Autovalores(M)} e \texttt{Autovetores(M)}.
+
+\end{document}
