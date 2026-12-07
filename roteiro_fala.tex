@@ -1,0 +1,192 @@
+% =====================================================================
+%  Roteiro de fala — apresentação da P3 (14 slides, 15 minutos)
+%  Acompanha slides_P3.tex
+%  Compilar: pdflatex roteiro_fala.tex (duas vezes)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{mathptmx}
+\usepackage[top=2cm,left=2.2cm,right=2.2cm,bottom=1.8cm]{geometry}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{verde}{HTML}{1F4E3D}
+\definecolor{terra}{HTML}{C0623A}
+\definecolor{areia}{HTML}{F7F3EA}
+\definecolor{cinza}{HTML}{6B6B6B}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newcommand{\slide}[3]{%
+  \par\vspace{8pt}\noindent\colorbox{verde}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+  \color{white}\bfseries Slide #1 \quad·\quad #2 \hfill #3}}\par\vspace{2pt}}
+\newcommand{\natela}[1]{\par\noindent{\small\color{cinza}\textit{Na tela:} #1}\par}
+\newcommand{\fala}[1]{\par\noindent #1\par}
+\newcommand{\dica}[1]{\par\smallskip\noindent{\small\color{cinza}\itshape #1}\par}
+\newcommand{\transicao}[1]{\par\smallskip\noindent{\small\textbf{\color{terra}Deixa para o próximo:}} {\small\itshape #1}\par}
+
+\begin{document}
+
+{\LARGE\bfseries\color{verde} O que falar em cada slide}\\[2pt]
+{\large Roteiro da apresentação da P3 --- 14 slides, 15 minutos}\\[6pt]
+{\small André Ghisleni Raimann \quad·\quad Álgebra Linear \quad·\quad UDESC Oeste}\\[4pt]
+{\color{terra}\rule{\textwidth}{1pt}}
+
+\vspace{4pt}
+{\raggedright Este roteiro acompanha o arquivo \texttt{slides\_P3.tex} já adaptado ao seu tema. Cada bloco traz o tempo previsto, o que está na tela, o que dizer (em primeira pessoa, para você não decorar, mas reencontrar o fio), onde apontar e a frase de passagem para o slide seguinte. Os tempos somam 15:00 exatos.\par}
+
+\section*{Mapa dos tempos}
+
+\begin{center}\small
+\begin{tabular}{clcc|clcc}
+\toprule
+\# & Slide & Tempo & Acum. & \# & Slide & Tempo & Acum. \\
+\midrule
+1 & Capa & 0:40 & 0:40 & 8 & Ranking & 1:20 & 8:45 \\
+2 & O problema & 1:00 & 1:40 & 9 & Dois perfis & 1:10 & 9:55 \\
+3 & Por que não a distância comum & 1:10 & 2:50 & 10 & Distância não é qualidade & 1:10 & 11:05 \\
+4 & Centro e forma & 1:05 & 3:55 & 11 & Ranquear não é testar & 0:55 & 12:00 \\
+5 & Autovalores e autovetores & 1:25 & 5:20 & 12 & Sensibilidade & 0:50 & 12:50 \\
+6 & A inversa pelo espectro & 0:55 & 6:15 & 13 & Da matemática à visita & 1:20 & 14:10 \\
+7 & A métrica e a elipse & 1:10 & 7:25 & 14 & Três ideias e fecho & 0:50 & 15:00 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small\color{cinza}Os 15 segundos que sobram são o silêncio do fecho: espere o obrigado, não saia correndo.}
+
+% ---------------------------------------------------------------- 1
+\slide{1}{Capa}{0:40}
+\natela{Título ``Quem visitar primeiro?'', seu nome e a disciplina.}
+\fala{Boa noite. Meu nome é André Raimann e o trabalho que eu vou apresentar é a Atividade 1: como usar autovalores e autovetores para decidir por onde uma equipe de extensão deve começar a visitar 21 propriedades produtoras de leite. A pergunta do título é a pergunta de verdade --- a equipe é pequena e não consegue visitar todas ao mesmo tempo.}
+\dica{Não leia o slide. Olhe para a plateia, diga o título, respire. É a única parte que você pode decorar palavra por palavra.}
+\transicao{antes de falar de álgebra, vou mostrar o tamanho do problema.}
+
+% ---------------------------------------------------------------- 2
+\slide{2}{O problema, em três números}{1:00}
+\natela{21 · 2 · 1, e os dois extremos de CCS (2.147 e 89).}
+\fala{Vinte e uma propriedades, um laudo cada. Dois indicadores: a contagem de células somáticas, que mede inflamação do úbere, e a contagem padrão em placas, que mede bactérias --- conservação e higiene. E uma decisão só: por onde começar. Repare nos dois extremos: a UPL 9 tem 2.147 mil células e a 15 tem 89. A maior é 24 vezes a menor. Números com essa diferença pedem cuidado antes de qualquer conta.}
+\dica{Aponte os números grandes enquanto fala deles. ``24 vezes'' é a frase que prepara o slide 3.}
+\transicao{a tentação é medir a distância de cada propriedade até o centro do grupo --- mas essa régua engana, e é isso que eu mostro agora.}
+
+% ---------------------------------------------------------------- 3
+\slide{3}{Por que a distância comum não serve}{1:10}
+\natela{Três motivos à esquerda; à direita, a correção com o logaritmo e a tabela de correlação.}
+\fala{A distância comum tem três problemas aqui. Primeiro, a unidade: o desvio-padrão da CCS é 479,6 e o da CPP é 171,2, então a CCS dominaria a conta só por ser medida em números maiores. Segundo, a correlação: quando o CCS de uma propriedade sobe, o CPP dela tende a subir também, e tratar as duas como independentes é fingir que um afastamento na diagonal custa o mesmo que um perpendicular a ela. Terceiro, a escala é multiplicativa: passar de 100 para 200 é o mesmo salto que passar de 1.000 para 2.000. Por isso eu trabalho com o logaritmo --- e note o efeito na tabela: a correlação sobe de 0,206 para 0,327, porque o log revela uma relação que estava escondida.}
+\dica{Esse é o slide em que você conquista o professor: mostre que o log não é capricho, é decisão de método (e é a mesma lógica da média geométrica da IN 76).}
+\transicao{com o log, as duas variáveis ficam comparáveis; agora eu descrevo a forma da nuvem.}
+
+% ---------------------------------------------------------------- 4
+\slide{4}{O que a nuvem de dados diz}{1:05}
+\natela{Bloco com a média (2,5668; 2,3145) e a matriz S; três observações à direita.}
+\fala{Aqui estão as duas peças que resumem o grupo. A média fica em 2,57 e 2,31 no log, que voltando para a escala normal são 369 mil células e 206 mil UFC --- o centro do rebanho. A matriz S é a de covariância: na diagonal ficam as variâncias de cada indicador, e fora dela a covariância entre os dois, 0,0332, positiva, confirmando que eles caminham juntos. Três propriedades dessa matriz vão importar: ela é simétrica, então os autovetores podem ser ortogonais; é positiva definida, então existe a inversa; e é ela que carrega a forma da nuvem.}
+\dica{Aqui é onde você escreve S no quadro, se o professor pedir. Tenha o traço (0,2066) e o determinante (0,00919) na cabeça.}
+\transicao{a pergunta natural é: em que direção essa nuvem se alonga? É o que a equação característica responde.}
+
+% ---------------------------------------------------------------- 5
+\slide{5}{Os autovalores: onde a nuvem se alonga}{1:25}
+\natela{Equação característica, tabela com os dois autovalores e os dois blocos com v1 e v2.}
+\fala{Resolvendo a equação característica, que para 2 por 2 é lambda ao quadrado menos o traço vezes lambda mais o determinante igual a zero, chegam os dois autovalores: 0,1418 e 0,0648. O primeiro explica 68,6\% de toda a variação do grupo, o segundo os 31,4\% restantes --- juntos dão 100\%. Cada autovalor tem o seu autovetor. O primeiro é 0,868 e 0,496: é a direção em que CCS e CPP crescem juntos, inclinada 29,7 graus. O segundo é 0,496 e menos 0,868, perpendicular ao primeiro: é a direção de troca, CCS alta com CPP baixa, ou o contrário. Traduzindo: o grupo varia principalmente crescendo junto; variar trocando é o que ele faz menos.}
+\dica{Aqui vale a conferência rápida: soma dos autovalores = traço, produto = determinante. Diga isso; mostra domínio.}
+\transicao{e, com o espectro na mão, a inversa da matriz sai sem decorar fórmula.}
+
+% ---------------------------------------------------------------- 6
+\slide{6}{A inversa sem fórmula decorada}{0:55}
+\natela{Bloco da decomposição espectral, $S^{-1}=V\Lambda^{-1}V^{T}$, e a frase sobre comprimir e esticar.}
+\fala{Como S é simétrica, ela se escreve como V lambda V transposta, com V ortogonal. Invertendo os dois lados, a inversa fica V, lambda inverso, V transposta --- e confere, porque multiplicando uma pela outra os V se cancelam e sobra a identidade. Mas o importante é o significado: inverter S é inverter os autovalores, ou seja, comprimir as direções em que os dados variam muito e esticar as direções em que eles variam pouco. A régua já vem calibrada pela própria nuvem.}
+\dica{Se quiser mostrar serviço, escreva a igualdade $V\Lambda V^{T}\cdot V\Lambda^{-1}V^{T}=I$ no quadro em dez segundos.}
+\transicao{e é exatamente essa régua que entra na distância.}
+
+% ---------------------------------------------------------------- 7
+\slide{7}{A distância que desconta a correlação}{1:10}
+\natela{A fórmula da métrica e a figura: a bola de distância 1, círculo à esquerda, elipse à direita.}
+\fala{A mudança de coordenadas y igual a V transposta vezes x menos a média gira o desvio para os eixos da nuvem. A distância de Mahalanobis é a soma de cada coordenada ao quadrado dividida pelo seu autovalor. Olhe a figura: a mesma bola de distância 1 é um círculo no espaço girado e uma elipse no espaço original --- pontos sobre a mesma elipse têm a mesma prioridade, mesmo que a distância de régua entre eles seja diferente. E note o efeito de dividir pelo autovalor: sair 1 unidade no eixo curto pesa mais que 1 unidade no eixo comprido. Fazendo a conta para a UPL 9: y dá 0,63 e 0,44, a soma dos quadrados divididos dá 5,80, e a raiz é 2,41.}
+\dica{Esse é o slide que você pode refazer no quadro se pedirem. Tenha os números da UPL 9 na ponta da língua.}
+\transicao{fazendo isso para as 21 propriedades, sai o ranking.}
+
+% ---------------------------------------------------------------- 8
+\slide{8}{Quem está mais longe do padrão}{1:20}
+\natela{Gráfico de barras à esquerda; três observações à direita; cores = situação legal.}
+\fala{As cinco mais afastadas são a 9, com 2,41; a 15, com 2,31; a 13, com 2,22; a 20, com 2,00; e a 16, com 1,86. Duas coisas chamam atenção. Nenhuma passa do limiar de 95\%, que é 2,45 --- as duas primeiras chegam perto, mas ficam abaixo ---, e nenhuma chega perto do de 99\%, que é 3,03. E as cores das barras mostram outra informação: verde é dentro dos dois limites, terra é acima só de células, dourado só de bactérias, azul dos dois. Repare que a ordem por distância e a situação legal não coincidem --- é isso que o próximo slide explora.}
+\dica{Não leia os cinco números seguidos sem pausa. Fale o primeiro, mostre a barra, e siga.}
+\transicao{o ranking diz quem é diferente; a próxima pergunta é: diferente como?}
+
+% ---------------------------------------------------------------- 9
+\slide{9}{Dois perfis de problema}{1:10}
+\natela{Esquema dos quadrantes em tikz à esquerda; blocos com os perfis de células (9) e bacteriano (15).}
+\fala{A distância se decompõe em duas partes, e cada uma conta uma história. A UPL 9 tem 2.147 de células e 174 de bactérias: está no extremo do eixo de células somáticas, o que aponta para mastite --- higiene de ordenha, teste da caneca. A 15 faz o contrário, 89 e 360: poucas células e muitas bactérias, que é problema de resfriamento, tempo de coleta e sanitização. A 16 também é bacteriana, com 659. E a 20 tem os dois acima do limite, 1.356 e 619. Ou seja: não é uma lista de ``piores'', é um mapa de onde olhar em cada visita.}
+\dica{Esse slide é o mais útil para a extensão; fale devagar e use as mãos nos dois eixos.}
+\transicao{e tem um caso que mostra que distância não é qualidade.}
+
+% ---------------------------------------------------------------- 10
+\slide{10}{Distância não é qualidade}{1:10}
+\natela{Dois blocos (UPL 13 e UPL 14) e o alerta embaixo.}
+\fala{Este é o resultado que eu mais gostei de encontrar. A UPL 13 tem 131 de células e 50 de bactérias --- os menores valores do grupo, o leite mais limpo de todos --- e mesmo assim é a terceira mais atípica, com 2,22. Ela está longe do centro porque produz muito pouco nos dois eixos, não porque esteja ruim. Já a 14 tem 619 e 493: está acima dos dois limites da instrução normativa e é típica, com 1,33, porque está exatamente na proporção que o grupo costuma ter. A consequência é direta: se eu priorizasse só pela distância, mandaria a equipe visitar a 13 antes de propriedades que estão fora da lei. Atipicidade e conformidade medem coisas diferentes.}
+\dica{Esse é o slide da virada. Faça uma pausa depois de ``medem coisas diferentes''.}
+\transicao{por isso o método não substitui o teste estatístico --- e é o que eu explico agora.}
+
+% ---------------------------------------------------------------- 11
+\slide{11}{Ranquear não é testar}{0:55}
+\natela{Três observações à esquerda e o bloco ``o que o método entrega''.}
+\fala{A referência para ``quão longe é longe'' vem da distribuição qui-quadrado com dois graus de liberdade: 5,991 a 95\% e 9,210 a 99\%, que correspondem a distâncias de 2,45 e 3,03. Nenhuma propriedade passa de 3,03, então não há um outlier estatístico evidente. E há uma ressalva: como a média e a matriz foram estimadas da própria amostra, a distribuição exata é a de Hotelling, então esses limiares são referências aproximadas, não um teste. O que o método entrega é um gradiente de prioridades --- não um veredito sobre quem é pior.}
+\dica{Não se desculpe pelo limiar aproximado: apresente como rigor, não como fraqueza.}
+\transicao{e se eu mudasse as variáveis? A ordem se mantém?}
+
+% ---------------------------------------------------------------- 12
+\slide{12}{A escolha das variáveis muda a ordem}{0:50}
+\natela{Tabela com duas e seis variáveis (13, 4, 20, 9) e três observações.}
+\fala{Como a escolha das variáveis muda qualquer métrica multivariada, eu repeti a conta com seis: gordura, proteína, lactose e sólidos totais, além de CCS e CPP. A ordem muda. A 13 sobe para o primeiro lugar, com 3,92, porque a composição a torna atípica; a 4 entra em segundo, com 3,36, por causa dos sólidos; a 9 cai para sétimo, porque a composição dela é próxima da média. O limiar de 99\% com seis variáveis é 4,10. Ou seja: a análise é sensível ao que se escolhe medir --- e isso é uma informação, não um defeito.}
+\dica{Se o tempo apertar, essa é a parte que pode encolher para 30 segundos.}
+\transicao{e com isso eu chego à parte prática, que é a lista de visitas.}
+
+% ---------------------------------------------------------------- 13
+\slide{13}{Da matemática à visita}{1:20}
+\natela{Dois blocos de camadas e o alerta com a UPL 13 fora da lista.}
+\fala{Juntando os dois critérios --- afastamento e limite legal --- a lista sai em duas camadas. A primeira reúne as propriedades que estão simultaneamente atípicas e acima de algum limite: 9, 15, 20 e 16. São casos de intervenção pontual, com alvo definido. A segunda reúne quem está acima do limite mas dentro do padrão do grupo: 6, 8, 14, 1, 12, 21 e 5 --- problemas sistêmicos, que pedem conversa de manejo geral. E a 13 fica de fora, e explicar por que ela fica de fora é tão importante quanto explicar por que as outras entram: ela é atípica, mas está dentro dos dois limites. O produto é uma lista de visitas em duas camadas, não um ranking de melhores e piores.}
+\dica{Se quiser um fecho emocional, conte que essa lista é o que a equipe levaria na segunda-feira.}
+\transicao{para terminar, três ideias para levar.}
+
+% ---------------------------------------------------------------- 14
+\slide{14}{Três ideias para levar}{0:50}
+\natela{As três ideias numeradas e o obrigado.}
+\fala{Primeira: os autovalores dão a régua --- a decomposição espectral transforma a covariância em eixos e pesos, e a inversa pelo espectro dá a métrica. Segunda: a métrica dá o perfil --- o afastamento se decompõe em crescimento conjunto e troca, e isso separa problema de células de problema de bactérias. Terceira: a decisão pede dois critérios, porque distância mede atipicidade e a norma mede conformidade; a lista de visitas nasce do cruzamento. Obrigado.}
+\dica{Pare, olhe para a plateia e aguarde. Não emende ``alguma pergunta?'' antes de respirar.}
+
+% =====================================================================
+\section*{Se o professor perguntar}
+
+\begin{enumerate}[leftmargin=1.3em,itemsep=4pt]
+\item \textbf{Por que logaritmo?} Porque as contagens variam de forma multiplicativa (a maior CCS é 24 vezes a menor) e a IN 76/2018 trabalha com média geométrica, que é média no log. O log também revela a correlação: r vai de 0,206 para 0,327.
+\item \textbf{Por que Mahalanobis e não a distância comum?} Porque a comum depende da unidade (a CCS dominaria, com desvio 479,6 contra 171,2) e ignora a correlação, tratando como igualmente grave afastar-se na diagonal e perpendicular a ela.
+\item \textbf{O que significa d = 2,41?} É o afastamento medido em desvios típicos do próprio grupo, contando cada direção com o seu desvio. A conta da UPL 9 está no slide 7: 0,63²/0,1418 + 0,44²/0,0648 = 5,80, raiz 2,41.
+\item \textbf{Nenhuma propriedade é outlier?} Pelo limiar de 99\% (d = 3,03), não. E o limiar é aproximado: como a média e a matriz vêm da amostra, a distribuição exata é a de Hotelling.
+\item \textbf{Então a UPL 13 é a pior?} Não, é a melhor: tem o menor CCS e o menor CPP do conjunto. Ela é atípica por ser muito baixa nos dois eixos. É o exemplo de que distância mede ``diferente'', não ``ruim''.
+\item \textbf{Por que a 9 vem antes da 20, se a 20 está acima dos dois limites?} Porque a 20 é alta, mas na proporção que o grupo costuma ter; a 9 sai da proporção. E a lista final não é o ranking puro: ela combina distância com limite legal.
+\item \textbf{Por que a ordem muda com seis variáveis?} Porque a composição carrega informação própria: a 13 é atípica também na composição (sobe para 3,92) e a 9 tem composição próxima da média (cai para sétimo). É a limitação de qualquer análise multivariada: o resultado depende do que se mede.
+\item \textbf{Como você fez as contas?} Em Python, com NumPy; e conferi à mão a equação característica (traço e determinante) e a distância completa da UPL 9, que dão os mesmos 2,411.
+\item \textbf{Qual o limite da conclusão?} São 21 propriedades, uma amostra cada, de um trimestre. A IN 76 usa média geométrica trimestral, que não é a mesma coisa que uma amostra única; e distância não estabelece causalidade.
+\item \textbf{Isso serve para o produtor?} Sim: a lista em duas camadas e o perfil de cada uma --- quem tem problema de células, quem tem de bactérias --- orientam a conversa da visita.
+\end{enumerate}
+
+% =====================================================================
+\section*{Na véspera}
+
+\begin{itemize}[leftmargin=1.3em,itemsep=3pt]
+\item Abrir o PDF no computador que vai projetar, no modo apresentação, e passar os 14 slides uma vez.
+\item Levar o arquivo no pendrive \emph{e} na nuvem; conferir se o tema novo compilou sem estourar texto (olhar os slides 7 e 9, os mais apertados).
+\item Ensaiar duas vezes com cronômetro, marcando onde passou de 1:20 nos slides 5, 8, 9 e 13.
+\item Ter na ponta da língua: 2,41 (UPL 9), 2,45 e 3,03 (limiares), 0,1418 e 68,6\%, 131 e 50 (UPL 13).
+\item Chegar dez minutos antes; testar o clique do controle e o ponteiro.
+\end{itemize}
+
+\vspace{6pt}
+{\small\color{cinza}\itshape Se travar no meio, volte à pergunta do título: ``quem visitar primeiro?'' --- todo o resto é a resposta a ela.}
+
+\end{document}
